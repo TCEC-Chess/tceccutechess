@@ -85,6 +85,12 @@ class LIB_EXPORT SyzygyTablebase
 		 * set to the distance to zero, ie. the number of plies it
 		 * takes to force a non-reversible move or mate.
 		 *
+		 * The fifty move rule is ignored if \a noRule50 is true.
+		 *
+		 * If \a wdlOnly is true and the DTZ tablebases are missing, the
+		 * WDL ones are enough when the fifty move counter is 0 or is
+		 * ignored. \a dtz is not meaningful then.
+		 *
 		 * If the position isn't found in the tablebases, a null result
 		 * is returned.
 		 *
@@ -94,6 +100,8 @@ class LIB_EXPORT SyzygyTablebase
 					    const Chess::Square& enpassantSq,
 					    Castling castling,
 					    int rule50,
+					    bool noRule50,
+					    bool wdlOnly,
 					    const PieceList& pieces,
 					    unsigned int* dtz = nullptr);
 

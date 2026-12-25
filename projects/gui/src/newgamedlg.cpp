@@ -114,6 +114,7 @@ ChessGame* NewGameDialog::createGame() const
 
 	game->setTimeControl(ui->m_gameSettings->timeControl());
 	game->setAdjudicator(ui->m_gameSettings->adjudicator());
+	game->setRmob(ui->m_gameSettings->rmob(), ui->m_gameSettings->rmobMoveDelay());
 
 	auto suite = ui->m_gameSettings->openingSuite();
 	if (suite)

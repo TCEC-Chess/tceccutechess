@@ -40,6 +40,9 @@ seconds:
 See `cutechess-cli -help` for descriptions of the supported options or manuals
 for full documentation.
 
+Reset mobility games, played to their end with the reset mobility tablebases, are
+described in [docs/rmob.md](docs/rmob.md).
+
 Translation
 -----------
 

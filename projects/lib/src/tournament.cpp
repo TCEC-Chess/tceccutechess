@@ -272,6 +272,12 @@ void Tournament::setAdjudicator(const GameAdjudicator& adjudicator)
 	m_adjudicator = adjudicator;
 }
 
+void Tournament::setRmob(bool enabled, int moveDelay)
+{
+	m_rmob = enabled;
+	m_rmobMoveDelay = moveDelay;
+}
+
 void Tournament::setOpeningSuite(OpeningSuite *suite)
 {
 	delete m_openingSuite;
@@ -519,6 +525,7 @@ void Tournament::startGame(TournamentPair* pair)
 	Chess::Board* board = Chess::BoardFactory::create(m_variant);
 	Q_ASSERT(board != nullptr);
 	ChessGame* game = new ChessGame(board, new PgnGame());
+	game->setRmob(m_rmob, m_rmobMoveDelay);
 
 	connect(game, SIGNAL(started(ChessGame*)),
 		this, SLOT(onGameStarted(ChessGame*)));
@@ -535,10 +542,12 @@ void Tournament::startGame(TournamentPair* pair)
 	{
 		QPair<QVector<Chess::Move>, QString>& cycleGame =
 						m_cycleOpenings[m_nextGameNumber % gamesPerCycle()];
+		int& cycleKomi = m_cycleKomis[m_nextGameNumber % gamesPerCycle()];
 		if (m_nextGameNumber / gamesPerCycle() % m_openingRepetitions)
 		{
 			game->setStartingFen(cycleGame.second);
 			game->setMoves(cycleGame.first);
+			game->setRmobKomi(cycleKomi);
 
 			game->generateOpening();
 		}
@@ -553,6 +562,7 @@ void Tournament::startGame(TournamentPair* pair)
 
 			game->generateOpening();
 			cycleGame.first = game->moves();
+			cycleKomi = game->rmobKomi();
 			cycleGame.second = game->startingFen();
 			if (cycleGame.second.isEmpty() && board->isRandomVariant())
 			{
@@ -563,12 +573,15 @@ void Tournament::startGame(TournamentPair* pair)
 	}
 	else
 	{
-		if (!m_startFen.isEmpty() || !m_openingMoves.isEmpty())
+		if (!m_startFen.isEmpty() || !m_openingMoves.isEmpty()
+		||  m_openingKomi != 0)
 		{
 			game->setStartingFen(m_startFen);
 			game->setMoves(m_openingMoves);
+			game->setRmobKomi(m_openingKomi);
 			m_startFen.clear();
 			m_openingMoves.clear();
+			m_openingKomi = 0;
 			m_repetitionCounter++;
 		}
 		else
@@ -592,6 +605,7 @@ void Tournament::startGame(TournamentPair* pair)
 				game->setStartingFen(m_startFen);
 			}
 			m_openingMoves = game->moves();
+			m_openingKomi = game->rmobKomi();
 		}
 	}
 
@@ -657,6 +671,7 @@ void Tournament::skipGame(TournamentPair* pair)
 	Chess::Board* board = Chess::BoardFactory::create(m_variant);
 	Q_ASSERT(board != nullptr);
 	ChessGame* game = new ChessGame(board, new PgnGame());
+	game->setRmob(m_rmob, m_rmobMoveDelay);
 
 	game->setOpeningBook(white.book(), Chess::Side::White, white.bookDepth());
 	game->setOpeningBook(black.book(), Chess::Side::Black, black.bookDepth());
@@ -665,10 +680,12 @@ void Tournament::skipGame(TournamentPair* pair)
 	{
 		QPair<QVector<Chess::Move>, QString>& cycleGame =
 						m_cycleOpenings[m_nextGameNumber % gamesPerCycle()];
+		int& cycleKomi = m_cycleKomis[m_nextGameNumber % gamesPerCycle()];
 		if (m_nextGameNumber / gamesPerCycle() % m_openingRepetitions)
 		{
 			game->setStartingFen(cycleGame.second);
 			game->setMoves(cycleGame.first);
+			game->setRmobKomi(cycleKomi);
 
 			game->generateOpening();
 		}
@@ -683,6 +700,7 @@ void Tournament::skipGame(TournamentPair* pair)
 
 			game->generateOpening();
 			cycleGame.first = game->moves();
+			cycleKomi = game->rmobKomi();
 			cycleGame.second = game->startingFen();
 			if (cycleGame.second.isEmpty() && board->isRandomVariant())
 			{
@@ -693,12 +711,15 @@ void Tournament::skipGame(TournamentPair* pair)
 	}
 	else
 	{
-		if (!m_startFen.isEmpty() || !m_openingMoves.isEmpty())
+		if (!m_startFen.isEmpty() || !m_openingMoves.isEmpty()
+		||  m_openingKomi != 0)
 		{
 			game->setStartingFen(m_startFen);
 			game->setMoves(m_openingMoves);
+			game->setRmobKomi(m_openingKomi);
 			m_startFen.clear();
 			m_openingMoves.clear();
+			m_openingKomi = 0;
 			m_repetitionCounter++;
 		}
 		else
@@ -722,6 +743,7 @@ void Tournament::skipGame(TournamentPair* pair)
 				game->setStartingFen(m_startFen);
 			}
 			m_openingMoves = game->moves();
+			m_openingKomi = game->rmobKomi();
 		}
 	}
 
@@ -785,6 +807,7 @@ void Tournament::startNextGame()
 		{
 			m_startFen.clear();
 			m_openingMoves.clear();
+			m_openingKomi = 0;
 		}
 
 		if (m_strikes == 0)
@@ -1078,11 +1101,12 @@ void Tournament::start()
 	m_pgnGames.clear();
 	m_startFen.clear();
 	m_openingMoves.clear();
+	m_openingKomi = 0;
 	const bool usesBerger = usesBergerSchedule();
-	if (usesBerger)
-		m_cycleOpenings.resize(gamesPerCycle());
-	else
-		m_cycleOpenings.clear();
+	const int cycleSize = usesBerger ? gamesPerCycle() : 0;
+	m_cycleOpenings.clear();
+	m_cycleOpenings.resize(cycleSize);
+	m_cycleKomis.fill(0, cycleSize);
 
 	connect(m_gameManager, SIGNAL(ready()),
 		this, SLOT(startNextGame()));
@@ -1104,6 +1128,7 @@ void Tournament::start()
 			{
 				m_startFen.clear();
 				m_openingMoves.clear();
+				m_openingKomi = 0;
 			}
 			skipGame(pair);
 		}

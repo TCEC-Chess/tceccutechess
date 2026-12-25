@@ -94,7 +94,11 @@ void GameAdjudicator::addEval(const Chess::Board* board, const MoveEvaluation& e
 	if (m_tbEnabled)
 	{
 		m_result = board->tablebaseResult();
-		
+
+		// Draws are not all equal in reset mobility games: play on
+		if (m_result.isDraw() && board->isRmobEnabled())
+			m_result = Chess::Result();
+
 		if (!m_tbDrawOnly)
 		{
 			if (!m_result.isNone())

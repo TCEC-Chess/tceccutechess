@@ -301,6 +301,10 @@ void UciEngine::startThinking()
 	if (myTc->nodeLimit() > 0)
 		command += QString(" nodes %1").arg(myTc->nodeLimit());
 
+	// Reset mobility komi. Other engines ignore it, like any unknown token
+	if (board()->isRmobEnabled() && board()->rmobKomi() != 0)
+		command += QString(" komi %1").arg(board()->rmobKomi() / 4.0);
+
 	write(command);
 }
 
@@ -397,6 +401,7 @@ void UciEngine::parseInfo(const QVarLengthArray<QStringRef>& tokens,
 		InfoHashFull,
 		InfoNps,
 		InfoTbHits,
+		InfoRmobTbHits,
 		InfoCpuLoad,
 		InfoString,
 		InfoRefutation,
@@ -457,6 +462,9 @@ void UciEngine::parseInfo(const QVarLengthArray<QStringRef>& tokens,
 	case InfoTbHits:
 		eval->setTbHits(tokens[0].toString().toULongLong());
 		break;
+	case InfoRmobTbHits:
+		eval->setRmobTbHits(tokens[0].toString().toULongLong());
+		break;
 	case InfoHashFull:
 		eval->setHashUsage(tokens[0].toString().toInt());
 		break;
@@ -481,6 +489,7 @@ void UciEngine::parseInfo(const QStringRef& line)
 		"hashfull",
 		"nps",
 		"tbhits",
+		"rmobtbhits",
 		"cpuload",
 		"string",
 		"refutation",
@@ -499,7 +508,7 @@ void UciEngine::parseInfo(const QStringRef& line)
 
 	while (!token.isNull())
 	{
-		token = parseUciTokens(token, types, 16, tokens, type);
+		token = parseUciTokens(token, types, 17, tokens, type);
 		parseInfo(tokens, type, &eval);
 	}
 	if (eval.isEmpty())
