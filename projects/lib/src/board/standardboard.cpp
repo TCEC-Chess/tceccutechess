@@ -1162,6 +1162,7 @@ Result StandardBoard::tablebaseResult(unsigned int* dtz) const
 					castling,
 					reversibleMoveCount(),
 					isRmobPosition(),
+					isRmobEnabled(),
 					pieces,
 					dtz);
 }

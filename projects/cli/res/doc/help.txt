@@ -93,7 +93,8 @@ Options:
 			material rule, and the game is stopped when the best
 			reset mobility is reached. The score is written to the
 			'RmobScore' PGN tag, from White's point of view: g3.0,
-			-g12.5, or g0.0 for a mate.
+			-g12.5, or g0.0 for a mate. With '-tb', only wins and
+			losses are adjudicated, not draws.
   -rmobpath PATHS	Colon-delimited list of paths to the reset mobility
 			tablebases (.rmob, .dto and .xtra files).
   -rmobdelay N		Wait N seconds after each move in the positions where

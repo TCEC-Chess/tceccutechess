@@ -71,6 +71,7 @@ Chess::Result SyzygyTablebase::result(const Chess::Side& side,
 					   Castling castling,
 					   int rule50,
 					   bool noRule50,
+					   bool wdlOnly,
 					   const PieceList& pieces,
 					   unsigned int* dtz)
 {
@@ -120,6 +121,15 @@ Chess::Result SyzygyTablebase::result(const Chess::Side& side,
 	s_mutex.lock();
 	unsigned result = tb_probe_root(white, black, kings, queens, rooks,
 		bishops, knights, pawns, rule50, 0, ep, wtm, nullptr);
+	if (result == TB_RESULT_FAILED && wdlOnly)
+	{
+		// Fails if the fifty move counter is not 0
+		const unsigned wdl = tb_probe_wdl(white, black, kings, queens,
+			rooks, bishops, knights, pawns, rule50, 0, ep, wtm);
+		// The DTZ is not known, but 0 would mean checkmate or stalemate
+		if (wdl != TB_RESULT_FAILED)
+			result = TB_SET_DTZ(TB_SET_WDL(0, wdl), 1);
+	}
 	s_mutex.unlock();
 
 	Chess::Side winner(Chess::Side::NoSide); 
