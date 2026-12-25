@@ -1126,8 +1126,11 @@ static int probeFresh(const RmobPosition* p, int* rmob, int* dto)
 	if(!probeEnPassant(p, &epFound, &epScore, dto ? &epDistance : NULL))
 		return 0;
 
-	/* If en passant is the only legal move, the table sees a mate or a stalemate which is not there. -127 is always improved on */
-	if(epFound && ((score == -126) || isBetter(epScore, epDistance, score, distance, dto ? -ownMobility(p) : 0)))
+	/*
+	 * If en passant is the only legal move, the table sees a mate or a stalemate which is not there. -127 is always improved on. With other
+	 * moves, -126 is a stalemate which can be forced later: a real value
+	 */
+	if(epFound && (((score == -126) && !ownMobility(p)) || isBetter(epScore, epDistance, score, distance, dto ? -ownMobility(p) : 0)))
 	{
 		score = epScore;
 		distance = epDistance;
