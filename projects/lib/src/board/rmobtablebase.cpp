@@ -119,3 +119,36 @@ QString RmobTablebase::scoreString(int score)
 	return QString(score < 0 ? "-g" : "g") + QString::number(doubled / 2)
 		+ (doubled % 2 ? ".5" : ".0");
 }
+
+int RmobTablebase::parseKomi(const QString& str)
+{
+	QString number(str.trimmed());
+	if (number.isEmpty())
+		return 0;
+	if (number.startsWith('g', Qt::CaseInsensitive))
+		number.remove(0, 1);
+
+	bool ok = false;
+	const double quarters = number.toDouble(&ok) * 4;
+	// The comparisons also reject NaN
+	if (!ok || !(quarters >= 0 && quarters < 4 * 64) || quarters != int(quarters))
+		return -1;
+	return int(quarters);
+}
+
+QString RmobTablebase::komiString(int komi)
+{
+	return "g" + QString::number(komi / 4.0, 'f', komi % 2 ? 2 : 1);
+}
+
+Chess::Side RmobTablebase::komiWinner(int score, int komi)
+{
+	// White loses if it hasn't obtained anything
+	if (score <= 0)
+		return Chess::Side::Black;
+
+	const int quarters = 2 * (MateScore - score);
+	if (quarters == komi)
+		return Chess::Side::NoSide;
+	return quarters < komi ? Chess::Side::White : Chess::Side::Black;
+}

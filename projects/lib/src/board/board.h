@@ -227,6 +227,16 @@ class LIB_EXPORT Board
 		/*! Returns true if the game is played for reset mobility. */
 		virtual bool isRmobEnabled() const;
 		/*!
+		 * Sets the komi of a reset mobility game in quarters of G, for
+		 * instance 15 for G3.75, or 0 for a game without komi (default).
+		 *
+		 * White wins the komi with a better reset mobility, and Black
+		 * with a worse one.
+		 */
+		void setRmobKomi(int komi);
+		/*! Returns the komi in quarters of G, or 0 if there's none. */
+		int rmobKomi() const;
+		/*!
 		 * Returns true if the game is played for reset mobility, and
 		 * the current position has few enough pieces for the tablebases.
 		 *
@@ -583,6 +593,7 @@ class LIB_EXPORT Board
 
 		bool m_initialized;
 		bool m_rmobEnabled;
+		int m_rmobKomi;
 		int m_width;
 		int m_height;
 		Side m_side;

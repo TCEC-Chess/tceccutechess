@@ -563,6 +563,7 @@ class LIB_EXPORT Tournament : public QObject
 		QMap<int, PgnGame> m_pgnGames;
 		QMap<ChessGame*, GameData*> m_gameData;
 		QVector<Chess::Move> m_openingMoves;
+		int m_openingKomi = 0;
 		QString m_livePgnOut;
 		PgnGame::PgnMode m_livePgnOutMode;
 		bool m_pgnFormat;
@@ -571,6 +572,7 @@ class LIB_EXPORT Tournament : public QObject
 		int m_resumeGameNumber;
 		bool m_bergerSchedule;
 		QVector<QPair<QVector<Chess::Move>, QString> > m_cycleOpenings;
+		QVector<int> m_cycleKomis;
 		bool m_reloadEngines;
 		int m_strikes;
 		double m_eng1Score;

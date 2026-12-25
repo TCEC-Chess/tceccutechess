@@ -55,6 +55,7 @@ QDebug operator<<(QDebug dbg, const Board* board)
 Board::Board(Zobrist* zobrist)
 	: m_initialized(false),
 	  m_rmobEnabled(false),
+	  m_rmobKomi(0),
 	  m_width(0),
 	  m_height(0),
 	  m_side(Side::White),
@@ -905,6 +906,17 @@ void Board::setRmobEnabled(bool enabled)
 bool Board::isRmobEnabled() const
 {
 	return m_rmobEnabled;
+}
+
+void Board::setRmobKomi(int komi)
+{
+	Q_ASSERT(komi >= 0);
+	m_rmobKomi = komi;
+}
+
+int Board::rmobKomi() const
+{
+	return m_rmobKomi;
 }
 
 bool Board::isRmobPosition() const

@@ -23,6 +23,7 @@
 #include <QString>
 #include <QVarLengthArray>
 #include "piece.h"
+#include "side.h"
 #include "square.h"
 
 /*!
@@ -81,6 +82,19 @@ class LIB_EXPORT RmobTablebase
 				  int* score);
 		/*! Returns \a score in the G convention, eg. "g3.0" or "-g12.5". */
 		static QString scoreString(int score);
+		/*!
+		 * Reads a komi like "3.75" or "g3.75", and returns it in quarters
+		 * of G. Returns 0 if there's no komi, or -1 if it isn't valid.
+		 */
+		static int parseKomi(const QString& str);
+		/*! Returns a komi given in quarters of G as a string: "g3.75". */
+		static QString komiString(int komi);
+		/*!
+		 * Returns the winner of the \a komi, given in quarters of G, for
+		 * a \a score from White's point of view, or a null side if the
+		 * score is equal to the komi.
+		 */
+		static Chess::Side komiWinner(int score, int komi);
 
 	private:
 		RmobTablebase();

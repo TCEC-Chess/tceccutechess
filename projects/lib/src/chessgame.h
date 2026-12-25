@@ -79,6 +79,16 @@ class LIB_EXPORT ChessGame : public QObject
 		 * \sa RmobTablebase
 		 */
 		void setRmob(bool enabled, int moveDelay = 0);
+		/*!
+		 * Sets the komi of a reset mobility game in quarters of G. It's
+		 * ignored if setRmob() has not enabled reset mobility before.
+		 *
+		 * setMoves() sets it to the "Komi" tag of the opening, if any.
+		 * \sa Chess::Board::setRmobKomi()
+		 */
+		void setRmobKomi(int komi);
+		/*! Returns the komi in quarters of G, or 0 if there's none. */
+		int rmobKomi() const;
 		void setStartDelay(int time);
 		void setBookOwnership(bool enabled);
 		void setLiveOutput(const QString &livePgnOut, PgnGame::PgnMode livePgnOutMode,

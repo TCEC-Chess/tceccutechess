@@ -4,7 +4,7 @@ In a reset mobility game, a side which can't mate still has something to play fo
 
 Reset mobility, or r-mobility, was created by Aloril of the TCEC. The TCEC wiki explains it in detail: [R-Mobility](https://wiki.chessdom.org/R-Mobility).
 
-Contents: [The score](#the-score) · [Options](#options) · [How a game ends](#how-a-game-ends) · [PGN output](#pgn-output) · [Engines](#engines) · [Limits](#limits)
+Contents: [The score](#the-score) · [Options](#options) · [Komi](#komi) · [How a game ends](#how-a-game-ends) · [PGN output](#pgn-output) · [Engines](#engines) · [Limits](#limits)
 
 ## The score
 
@@ -55,6 +55,48 @@ The match doesn't start if no tablebase is found in these folders. With `-tourna
 
 The *Reset mobility* box can't be ticked until tablebases are found.
 
+## Komi
+
+As in Go, a komi compensates for the advantage of the first move. **White has to get a better mobility than the komi, otherwise Black wins it.**
+
+| Komi | White wins with | Draw with | Black wins with |
+|---|---|---|---|
+| `3.75` | `g3.5` or lower | never | anything else |
+| `3.5` | `g3.0` or lower | exactly `g3.5` | anything else |
+
+- **A quarter komi** (`3.25`, `3.75`...) always gives a winner. **An integer or half komi** (`3.0`, `3.5`...) gives a draw if White gets exactly this mobility.
+- Black wins with anything else: a mobility obtained by Black, whichever it is, or one obtained by White which is not good enough.
+- A game won in the usual way, by a mate for instance, also wins the komi.
+
+### Playing with a komi
+
+There is no option for it. The komi comes from the **`Komi` tag of the opening**, in the PGN file given to `-openings`, so each opening can have its own:
+
+```
+[Event "?"]
+[Komi "3.75"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 *
+```
+
+```
+cutechess-cli ... -rmob -rmobpath /tb/rmob:/tb/dto:/tb/xtra -openings file=openings.pgn format=pgn
+```
+
+- An opening without this tag is played without komi.
+- `3.75`, `g3.75` and `G3.75` are the same. It has to be a multiple of 0.25, below 64. Otherwise there is a warning, and the game is played without komi.
+- An opening which is repeated with the colours reversed keeps its komi. It always applies to the side which plays White.
+- The tag is ignored, with a warning, if `-rmob` is not used.
+- For a game from the starting position, leave the moves out and only write `*`.
+- It works in the same way for the opening suites of the graphical interface. EPD files can't have a komi.
+
+### What changes in the game
+
+- **The usual result doesn't change:** `Result` and the match standings are those of a game without komi. The winner of the komi is written to its own tag, `KomiResult`.
+- **The game doesn't end earlier,** even if the komi is already decided: see below.
+- **The engines are told the komi,** see [Engines](#engines).
+
 ## How a game ends
 
 The rules depend on the number of pieces on the board, kings and pawns included. A **tablebase position** has as many pieces as the largest tablebase found, or fewer: with 4-piece tablebases, 4 pieces or fewer.
@@ -98,7 +140,7 @@ Losses on time, illegal moves, resignations and disconnections work as in other 
 | `-tb` with `-tbdrawonly` | nothing is adjudicated by Syzygy |
 | `-draw`, `-resign`, `-maxmoves` | same as in other games, **also in tablebase positions** |
 
-**Don't use `-draw`** if the games must be played to their best reset mobility: the evaluations are often close to zero by then, so it would stop them early. `-maxmoves` can stop them early too.
+**Don't use `-draw`** if the games must be played to their best reset mobility: the evaluations are often close to zero by then, so it would stop them early. `-maxmoves` can stop them early too. The winner of the komi is then decided by what was obtained so far.
 
 With `-tb`, the Syzygy files available matter:
 
@@ -126,6 +168,15 @@ The usual result doesn't change: a game which isn't won is `1/2-1/2`, whatever i
 
 A game which was interrupted has no `RmobScore`.
 
+A game with a komi has two more tags. `Komi` can be read again as an opening, and `KomiResult` is `1-0`, `0-1` or `1/2-1/2`, from the `RmobScore`:
+
+```
+[Result "1/2-1/2"]
+[Komi "g3.75"]
+[RmobScore "g2.5"]
+[KomiResult "1-0"]
+```
+
 In the comments of the moves:
 
 - `rtb=` is the number of reset mobility tablebase hits of the engine, or `null` if it doesn't report them.
@@ -136,6 +187,7 @@ In the comments of the moves:
 - **The tablebases of the engines are set separately,** with their own option: `RmobPath` in the example above. `-rmobpath` is only for Cute Chess.
 - Engines don't need to know reset mobility to play. But an engine which doesn't has no reason to look for a better one in a drawn position.
 - The accrual is not sent to the engines. They can find it from the moves of the game, which they receive as usual.
+- **The komi is sent to UCI engines at the end of each `go` command:** `go wtime 60000 btime 60000 winc 1000 binc 1000 komi 3.75`. Nothing is added if there is no komi. Engines which don't know it should ignore it, as the UCI protocol asks for unknown tokens. Xboard engines don't receive it.
 - UCI engines report their tablebase hits with `rmobtbhits` in the `info` lines, like `tbhits` for Syzygy.
 
 ## Limits
