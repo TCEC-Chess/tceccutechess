@@ -694,11 +694,12 @@ void ChessGame::setMoves(const QVector<Chess::Move>& moves)
 bool ChessGame::setMoves(const PgnGame& pgn)
 {
 	const QString komiTag(pgn.tagValue("Komi"));
-	const int komi = RmobTablebase::parseKomi(komiTag);
-	if (komi < 0)
-		qWarning("Invalid komi in the opening, it must be a multiple "
-			 "of 0.25 below 64: %s", qUtf8Printable(komiTag));
-	setRmobKomi(qMax(komi, 0));
+	bool komiOk = false;
+	const int komi = RmobTablebase::parseKomi(komiTag, &komiOk);
+	if (!komiOk)
+		qWarning("Invalid komi in the opening, it must be a multiple of "
+			 "0.25 between -64 and 64: %s", qUtf8Printable(komiTag));
+	setRmobKomi(komi);
 
 	setStartingFen(pgn.startingFenString());
 	if (!resetBoard())
@@ -968,7 +969,7 @@ void ChessGame::initializePgn()
 		m_pgn->setTag("BlackTimeControl", m_timeControl[Chess::Side::Black].toString());
 	}
 
-	if (rmobKomi() > 0)
+	if (rmobKomi() != 0)
 		m_pgn->setTag("Komi", RmobTablebase::komiString(rmobKomi()));
 
 	// this is a hack, but it works
@@ -1094,7 +1095,7 @@ void ChessGame::setRmobKomi(int komi)
 {
 	Q_ASSERT(!m_gameInProgress);
 
-	if (komi > 0 && !m_board->isRmobEnabled())
+	if (komi != 0 && !m_board->isRmobEnabled())
 	{
 		qWarning("The komi is ignored, as reset mobility is not enabled");
 		komi = 0;
@@ -1185,7 +1186,7 @@ void ChessGame::setRmobScoreTag()
 
 	m_pgn->setTag("RmobScore", RmobTablebase::scoreString(score));
 
-	if (rmobKomi() > 0)
+	if (rmobKomi() != 0)
 	{
 		const Chess::Side winner(RmobTablebase::komiWinner(score, rmobKomi()));
 		m_pgn->setTag("KomiResult", winner.isNull() ? "1/2-1/2"

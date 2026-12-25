@@ -63,9 +63,13 @@ As in Go, a komi compensates for the advantage of the first move. **White has to
 |---|---|---|---|
 | `3.75` | `g3.5` or lower | never | anything else |
 | `3.5` | `g3.0` or lower | exactly `g3.5` | anything else |
+| `0.25` | a mate only | never | anything else, all the draws included |
+| `-3.75` | anything else | never | `-g3.5` or lower |
+| `-0.25` | anything else, all the draws included | never | a mate only |
 
 - **A quarter komi** (`3.25`, `3.75`...) always gives a winner. **An integer or half komi** (`3.0`, `3.5`...) gives a draw if White gets exactly this mobility.
-- Black wins with anything else: a mobility obtained by Black, whichever it is, or one obtained by White which is not good enough.
+- **A negative komi** swaps the sides: Black has to get a better mobility than the komi, otherwise White wins.
+- With a positive komi, Black wins with anything else: a mobility obtained by Black, whichever it is, or one obtained by White which is not good enough.
 - A game won in the usual way, by a mate for instance, also wins the komi.
 
 ### Playing with a komi
@@ -85,7 +89,7 @@ cutechess-cli ... -rmob -rmobpath /tb/rmob:/tb/dto:/tb/xtra -openings file=openi
 ```
 
 - An opening without this tag is played without komi.
-- `3.75`, `g3.75` and `G3.75` are the same. It has to be a multiple of 0.25, below 64. Otherwise there is a warning, and the game is played without komi.
+- `3.75`, `g3.75` and `G3.75` are the same, and `-3.75` and `-g3.75` too. It has to be a multiple of 0.25, between -64 and 64. Otherwise there is a warning, and the game is played without komi.
 - An opening which is repeated with the colours reversed keeps its komi. It always applies to the side which plays White.
 - The tag is ignored, with a warning, if `-rmob` is not used.
 - For a game from the starting position, leave the moves out and only write `*`.

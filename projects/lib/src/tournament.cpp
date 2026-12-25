@@ -574,7 +574,7 @@ void Tournament::startGame(TournamentPair* pair)
 	else
 	{
 		if (!m_startFen.isEmpty() || !m_openingMoves.isEmpty()
-		||  m_openingKomi > 0)
+		||  m_openingKomi != 0)
 		{
 			game->setStartingFen(m_startFen);
 			game->setMoves(m_openingMoves);
@@ -712,7 +712,7 @@ void Tournament::skipGame(TournamentPair* pair)
 	else
 	{
 		if (!m_startFen.isEmpty() || !m_openingMoves.isEmpty()
-		||  m_openingKomi > 0)
+		||  m_openingKomi != 0)
 		{
 			game->setStartingFen(m_startFen);
 			game->setMoves(m_openingMoves);

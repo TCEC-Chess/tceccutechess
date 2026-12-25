@@ -910,7 +910,6 @@ bool Board::isRmobEnabled() const
 
 void Board::setRmobKomi(int komi)
 {
-	Q_ASSERT(komi >= 0);
 	m_rmobKomi = komi;
 }
 

@@ -83,10 +83,12 @@ class LIB_EXPORT RmobTablebase
 		/*! Returns \a score in the G convention, eg. "g3.0" or "-g12.5". */
 		static QString scoreString(int score);
 		/*!
-		 * Reads a komi like "3.75" or "g3.75", and returns it in quarters
-		 * of G. Returns 0 if there's no komi, or -1 if it isn't valid.
+		 * Reads a komi like "3.75", "g3.75" or "-3.75", in quarters of G.
+		 *
+		 * Returns 0 if there's no komi. If \a ok is not null, it is set
+		 * to false if the komi isn't valid, or else to true.
 		 */
-		static int parseKomi(const QString& str);
+		static int parseKomi(const QString& str, bool* ok = nullptr);
 		/*! Returns a komi given in quarters of G as a string: "g3.75". */
 		static QString komiString(int komi);
 		/*!

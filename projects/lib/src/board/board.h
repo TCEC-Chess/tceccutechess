@@ -231,7 +231,8 @@ class LIB_EXPORT Board
 		 * instance 15 for G3.75, or 0 for a game without komi (default).
 		 *
 		 * White wins the komi with a better reset mobility, and Black
-		 * with a worse one.
+		 * with a worse one. If the komi is negative, Black has to get a
+		 * better mobility, and White wins otherwise.
 		 */
 		void setRmobKomi(int komi);
 		/*! Returns the komi in quarters of G, or 0 if there's none. */

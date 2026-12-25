@@ -120,35 +120,51 @@ QString RmobTablebase::scoreString(int score)
 		+ (doubled % 2 ? ".5" : ".0");
 }
 
-int RmobTablebase::parseKomi(const QString& str)
+int RmobTablebase::parseKomi(const QString& str, bool* ok)
 {
 	QString number(str.trimmed());
+	if (ok != nullptr)
+		*ok = true;
 	if (number.isEmpty())
 		return 0;
+
+	const int sign = number.startsWith('-') ? -1 : 1;
+	if (sign < 0)
+		number.remove(0, 1);
 	if (number.startsWith('g', Qt::CaseInsensitive))
 		number.remove(0, 1);
 
-	bool ok = false;
-	const double quarters = number.toDouble(&ok) * 4;
+	bool numberOk = false;
+	const double quarters = number.toDouble(&numberOk) * 4;
 	// The comparisons also reject NaN
-	if (!ok || !(quarters >= 0 && quarters < 4 * 64) || quarters != int(quarters))
-		return -1;
-	return int(quarters);
+	if (!numberOk || number.startsWith('-')
+	||  !(quarters >= 0 && quarters < 4 * 64) || quarters != int(quarters))
+	{
+		if (ok != nullptr)
+			*ok = false;
+		return 0;
+	}
+	return sign * int(quarters);
 }
 
 QString RmobTablebase::komiString(int komi)
 {
-	return "g" + QString::number(komi / 4.0, 'f', komi % 2 ? 2 : 1);
+	return (komi < 0 ? "-g" : "g")
+		+ QString::number(qAbs(komi) / 4.0, 'f', komi % 2 ? 2 : 1);
 }
 
 Chess::Side RmobTablebase::komiWinner(int score, int komi)
 {
-	// White loses if it hasn't obtained anything
-	if (score <= 0)
-		return Chess::Side::Black;
+	// With a negative komi, Black has to obtain a better mobility
+	const Chess::Side side(komi > 0 ? Chess::Side::White : Chess::Side::Black);
+	const int obtained = komi > 0 ? score : -score;
 
-	const int quarters = 2 * (MateScore - score);
-	if (quarters == komi)
+	// This side loses if it hasn't obtained anything
+	if (obtained <= 0)
+		return side.opposite();
+
+	const int quarters = 2 * (MateScore - obtained);
+	if (quarters == qAbs(komi))
 		return Chess::Side::NoSide;
-	return quarters < komi ? Chess::Side::White : Chess::Side::Black;
+	return quarters < qAbs(komi) ? side : side.opposite();
 }

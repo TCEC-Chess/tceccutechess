@@ -302,7 +302,7 @@ void UciEngine::startThinking()
 		command += QString(" nodes %1").arg(myTc->nodeLimit());
 
 	// Reset mobility komi. Other engines ignore it, like any unknown token
-	if (board()->isRmobEnabled() && board()->rmobKomi() > 0)
+	if (board()->isRmobEnabled() && board()->rmobKomi() != 0)
 		command += QString(" komi %1").arg(board()->rmobKomi() / 4.0);
 
 	write(command);
