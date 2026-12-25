@@ -185,6 +185,13 @@ class LIB_EXPORT Tournament : public QObject
 		 */
 		void setAdjudicator(const GameAdjudicator& adjudicator);
 		/*!
+		 * Sets whether the games are played for reset mobility, and the
+		 * time in milliseconds to wait after each move in tablebase
+		 * positions. Disabled by default.
+		 * \sa ChessGame::setRmob()
+		 */
+		void setRmob(bool enabled, int moveDelay = 0);
+		/*!
 		 * Uses \a suite as the opening suite (a collection of openings)
 		 * for the games.
 		 *
@@ -538,6 +545,8 @@ class LIB_EXPORT Tournament : public QObject
 		bool m_finished;
 		bool m_bookOwnership;
 		GameAdjudicator m_adjudicator;
+		bool m_rmob = false;
+		int m_rmobMoveDelay = 0;
 		OpeningSuite* m_openingSuite;
 		Sprt* m_sprt;
 		QFile m_pgnFile;

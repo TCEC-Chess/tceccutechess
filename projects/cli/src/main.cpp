@@ -38,6 +38,7 @@
 #include <openingsuite.h>
 #include <sprt.h>
 #include <board/syzygytablebase.h>
+#include <board/rmobtablebase.h>
 #include <board/result.h>
 #include <jsonparser.h>
 #include <jsonserializer.h>
@@ -379,6 +380,9 @@ EngineMatch* parseMatch(const QStringList& args, CuteChessCoreApplication& app)
  	parser.addOption("-tbdrawonly", QVariant::Bool, 0, 0); 
 	parser.addOption("-tbpieces", QVariant::Int, 1, 1);
 	parser.addOption("-tbignore50", QVariant::Bool, 0, 0);
+	parser.addOption("-rmob", QVariant::Bool, 0, 0);
+	parser.addOption("-rmobpath", QVariant::String, 1, 1);
+	parser.addOption("-rmobdelay", QVariant::Double, 1, 1);
 	parser.addOption("-event", QVariant::String, 1, 1);
 	parser.addOption("-games", QVariant::Int, 1, 1);
 	parser.addOption("-rounds", QVariant::Int, 1, 1);
@@ -823,6 +827,19 @@ EngineMatch* parseMatch(const QStringList& args, CuteChessCoreApplication& app)
 					SyzygyTablebase::setNoRule50();
 				tMap.insert("tbIgnore50", flag);
 			}
+			// Reset mobility rules in tablebase positions
+			else if (name == "-rmob")
+				tMap.insert("rMob", value.toBool());
+			// Reset mobility tablebases
+			else if (name == "-rmobpath")
+				tMap.insert("rMobPath", value.toString());
+			// Seconds between two moves in tablebase positions
+			else if (name == "-rmobdelay")
+			{
+				ok = value.toDouble() >= 0;
+				if (ok)
+					tMap.insert("rMobDelay", value.toDouble());
+			}
 			// Event name
 			else if (name == "-event")
 			{
@@ -1095,6 +1112,26 @@ EngineMatch* parseMatch(const QStringList& args, CuteChessCoreApplication& app)
 	}
 
 	match->setOutputFormats(wantsPgnFormat, wantsJsonFormat);
+
+	// The rules depend on these tablebases, so don't start without them
+	if (tMap.value("rMob").toBool())
+	{
+		const QString path = tMap.value("rMobPath").toString();
+		if (RmobTablebase::initialize(path))
+		{
+			const double delay = qBound(0.0, tMap.value("rMobDelay").toDouble(), 86400.0);
+			tournament->setRmob(true, qRound(delay * 1000));
+			qInfo("Reset mobility tablebases: up to %d pieces",
+			      RmobTablebase::cardinality());
+		}
+		else
+		{
+			qWarning("Could not load reset mobility tablebases from rMobPath \"%s\"", qUtf8Printable(path));
+			delete match;
+			delete tournament;
+			return nullptr;
+		}
+	}
 
 	if (tMap.contains("eloKfactor"))
 		match->setEloKfactor(tMap["eloKfactor"].toDouble());

@@ -98,6 +98,12 @@ SettingsDialog::SettingsDialog(QWidget* parent)
 
 	connect(ui->m_browseTbPathBtn, &QPushButton::clicked,
 		this, &SettingsDialog::browseTbPath);
+	connect(ui->m_rmobPathEdit, &QLineEdit::textChanged, [=](const QString& paths)
+	{
+		QSettings().setValue("ui/rmob_path", paths);
+	});
+	connect(ui->m_addRmobPathBtn, &QPushButton::clicked,
+		this, &SettingsDialog::addRmobPath);
 	connect(ui->m_defaultPgnOutFileBtn, &QPushButton::clicked,
 		this, &SettingsDialog::browseDefaultPgnOutFile);
 	connect(ui->m_tournamentDefaultPgnOutFileBtn, &QPushButton::clicked,
@@ -137,6 +143,22 @@ void SettingsDialog::browseTbPath()
 	{
 		ui->m_tbPathEdit->setText(dir);
 		QSettings().setValue("ui/tb_path", dir);
+	});
+	dlg->open();
+}
+
+void SettingsDialog::addRmobPath()
+{
+	auto dlg = new QFileDialog(this, tr("Choose Directory"));
+	dlg->setFileMode(QFileDialog::Directory);
+	dlg->setOption(QFileDialog::ShowDirsOnly);
+	dlg->setAttribute(Qt::WA_DeleteOnClose);
+	dlg->setAcceptMode(QFileDialog::AcceptOpen);
+
+	connect(dlg, &QFileDialog::fileSelected, [=](const QString& dir)
+	{
+		const QString paths = ui->m_rmobPathEdit->text();
+		ui->m_rmobPathEdit->setText(paths.isEmpty() ? dir : paths + ':' + dir);
 	});
 	dlg->open();
 }
@@ -200,6 +222,7 @@ void SettingsDialog::readSettings()
 	ui->m_playersSidesOnClocksCheck->setChecked(
 		s.value("display_players_sides_on_clocks", false).toBool());
 	ui->m_tbPathEdit->setText(s.value("tb_path").toString());
+	ui->m_rmobPathEdit->setText(s.value("rmob_path").toString());
 	s.endGroup();
 
 	s.beginGroup("pgn");

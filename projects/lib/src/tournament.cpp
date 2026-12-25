@@ -272,6 +272,12 @@ void Tournament::setAdjudicator(const GameAdjudicator& adjudicator)
 	m_adjudicator = adjudicator;
 }
 
+void Tournament::setRmob(bool enabled, int moveDelay)
+{
+	m_rmob = enabled;
+	m_rmobMoveDelay = moveDelay;
+}
+
 void Tournament::setOpeningSuite(OpeningSuite *suite)
 {
 	delete m_openingSuite;
@@ -519,6 +525,7 @@ void Tournament::startGame(TournamentPair* pair)
 	Chess::Board* board = Chess::BoardFactory::create(m_variant);
 	Q_ASSERT(board != nullptr);
 	ChessGame* game = new ChessGame(board, new PgnGame());
+	game->setRmob(m_rmob, m_rmobMoveDelay);
 
 	connect(game, SIGNAL(started(ChessGame*)),
 		this, SLOT(onGameStarted(ChessGame*)));
@@ -657,6 +664,7 @@ void Tournament::skipGame(TournamentPair* pair)
 	Chess::Board* board = Chess::BoardFactory::create(m_variant);
 	Q_ASSERT(board != nullptr);
 	ChessGame* game = new ChessGame(board, new PgnGame());
+	game->setRmob(m_rmob, m_rmobMoveDelay);
 
 	game->setOpeningBook(white.book(), Chess::Side::White, white.bookDepth());
 	game->setOpeningBook(black.book(), Chess::Side::Black, black.bookDepth());

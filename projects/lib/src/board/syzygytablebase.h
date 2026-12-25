@@ -85,6 +85,8 @@ class LIB_EXPORT SyzygyTablebase
 		 * set to the distance to zero, ie. the number of plies it
 		 * takes to force a non-reversible move or mate.
 		 *
+		 * The fifty move rule is ignored if \a noRule50 is true.
+		 *
 		 * If the position isn't found in the tablebases, a null result
 		 * is returned.
 		 *
@@ -94,6 +96,7 @@ class LIB_EXPORT SyzygyTablebase
 					    const Chess::Square& enpassantSq,
 					    Castling castling,
 					    int rule50,
+					    bool noRule50,
 					    const PieceList& pieces,
 					    unsigned int* dtz = nullptr);
 

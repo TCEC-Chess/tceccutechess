@@ -54,6 +54,7 @@ QDebug operator<<(QDebug dbg, const Board* board)
 
 Board::Board(Zobrist* zobrist)
 	: m_initialized(false),
+	  m_rmobEnabled(false),
 	  m_width(0),
 	  m_height(0),
 	  m_side(Side::White),
@@ -894,6 +895,33 @@ int Board::repeatCount() const
 	}
 
 	return repeatCount;
+}
+
+void Board::setRmobEnabled(bool enabled)
+{
+	m_rmobEnabled = enabled;
+}
+
+bool Board::isRmobEnabled() const
+{
+	return m_rmobEnabled;
+}
+
+bool Board::isRmobPosition() const
+{
+	return false;
+}
+
+int Board::concededRmob()
+{
+	return 0;
+}
+
+bool Board::probeRmob(int accrual, int* score) const
+{
+	Q_UNUSED(accrual);
+	Q_UNUSED(score);
+	return false;
 }
 
 int Board::reversibleMoveCount() const

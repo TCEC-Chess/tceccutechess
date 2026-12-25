@@ -87,6 +87,17 @@ Options:
   -tbpieces N		Only use tablebase adjudication for positions with
 			N pieces or less.
   -tbignore50		Disable the fifty move rule for tablebase adjudication.
+  -rmob			Reset mobility: load the tablebases from '-rmobpath'.
+			In positions with as many pieces as the largest one, or
+			less, there is no fifty move rule or insufficient
+			material rule, and the game is stopped when the best
+			reset mobility is reached. The score is written to the
+			'RmobScore' PGN tag, from White's point of view: g3.0,
+			-g12.5, or g0.0 for a mate.
+  -rmobpath PATHS	Colon-delimited list of paths to the reset mobility
+			tablebases (.rmob, .dto and .xtra files).
+  -rmobdelay N		Wait N seconds after each move in the positions where
+			'-rmob' applies.
   -tournament TYPE	Set the tournament type to TYPE, which can be one of:
 			'round-robin': Round-robin tournament (default)
 			'gauntlet': First engine plays against the rest

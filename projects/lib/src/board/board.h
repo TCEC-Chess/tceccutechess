@@ -218,6 +218,46 @@ class LIB_EXPORT Board
 		 */
 		virtual int reversibleMoveCount() const;
 		/*!
+		 * Sets whether the game is played for reset mobility, which is
+		 * disabled by default. The tablebases must be loaded, and only
+		 * the "standard" and "fischerandom" variants support it.
+		 * \sa RmobTablebase
+		 */
+		void setRmobEnabled(bool enabled);
+		/*! Returns true if the game is played for reset mobility. */
+		virtual bool isRmobEnabled() const;
+		/*!
+		 * Returns true if the game is played for reset mobility, and
+		 * the current position has few enough pieces for the tablebases.
+		 *
+		 * The fifty move rule and the insufficient material rule don't
+		 * apply to such positions.
+		 * The default implementation always returns false.
+		 * \sa RmobTablebase
+		 */
+		virtual bool isRmobPosition() const;
+		/*!
+		 * Returns the reset mobility that the side to move concedes in
+		 * the current position, or 0 if there's none.
+		 *
+		 * The default implementation always returns 0.
+		 * \sa RmobTablebase
+		 */
+		virtual int concededRmob();
+		/*!
+		 * Finds the reset mobility score of the current position with
+		 * best play, and writes it to \a score.
+		 *
+		 * \a accrual is the best mobility obtained since the last capture
+		 * or pawn move, the current position included.
+		 * Both are from the point of view of the side to move.
+		 *
+		 * Returns false if the position is not in the tablebases.
+		 * The default implementation always returns false.
+		 * \sa RmobTablebase
+		 */
+		virtual bool probeRmob(int accrual, int* score) const;
+		/*!
 		 * Returns the number of reserve pieces of type \a piece.
 		 *
 		 * On variants that don't have piece drops this function
@@ -542,6 +582,7 @@ class LIB_EXPORT Board
 		friend LIB_EXPORT QDebug operator<<(QDebug dbg, const Board* board);
 
 		bool m_initialized;
+		bool m_rmobEnabled;
 		int m_width;
 		int m_height;
 		Side m_side;
