@@ -27,11 +27,13 @@
 #define MAX_BLOCK_POSITIONS (1u << 24)
 #define RANK_STEP 64u /* positions between two stored ranks in a block of extra data */
 #define XTRA_TRACKS 0x8000u /* the value is the accrual itself */
+#define XTRA_DIFFERENCES 1 /* mode of a block */
+#define XTRA_INDEPENDENT 255 /* instead of the number of entries */
 
 enum { TYPE_RMOB, TYPE_DTO, TYPE_XTRA, TYPES };
 
 static const char* const extensions[TYPES] = {"rmob", "dto", "xtra"};
-static const uint32_t versions[TYPES] = {2, 1, 1};
+static const uint32_t versions[TYPES] = {2, 1, 2};
 
 typedef struct FileHeader
 {
@@ -534,6 +536,14 @@ static int locateBlock(const Table* t, int type, uint64_t number, FileBlock* inf
 	return (info->offset <= t->mapSize[type]) && (info->compressedSize <= t->mapSize[type] - info->offset);
 }
 
+/* Number of entries of a position in a block of extra data of n positions, for a conceded (beta = 0) or a secured (beta = 1) accrual */
+
+static uint32_t xtraCount(const uint8_t* raw, uint64_t n, uint64_t i, int beta)
+{
+	uint8_t count = raw[1 + (beta ? n : 0) + i];
+	return !beta && (count == XTRA_INDEPENDENT) ? 0 : count;
+}
+
 /* Decompresses a block, returns NULL if anything is wrong with it */
 
 static Block* readBlock(const Table* t, int type, uint64_t number)
@@ -543,7 +553,7 @@ static Block* readBlock(const Table* t, int type, uint64_t number)
 
 	if(!locateBlock(t, type, number, &info))
 		return NULL;
-	if((type == TYPE_DTO && info.rawSize != 2 * n) || (type == TYPE_XTRA && (info.rawSize < n || (info.rawSize - n) % 4)))
+	if((type == TYPE_DTO && info.rawSize != 2 * n) || (type == TYPE_XTRA && (info.rawSize < 1 + 2 * n || (info.rawSize - 1 - 2 * n) % 4)))
 		return NULL;
 
 	Block* block = (Block*) calloc(1, sizeof(Block));
@@ -577,9 +587,9 @@ static Block* readBlock(const Table* t, int type, uint64_t number)
 			{
 				if(!(i % RANK_STEP))
 					block->ranks[i / RANK_STEP] = rank;
-				rank += block->raw[i];
+				rank += xtraCount(block->raw, n, i, 0) + xtraCount(block->raw, n, i, 1);
 			}
-		if(!block->ranks || (rank != (info.rawSize - n) / 4))
+		if(!block->ranks || (block->raw[0] > XTRA_DIFFERENCES) || (rank != (info.rawSize - 1 - 2 * n) / 4))
 		{
 			freeBlock(block);
 			return NULL;
@@ -781,60 +791,81 @@ static int readDto(const Table* t, uint64_t index, int* dto)
 	return 1;
 }
 
-/* Sets found to 0 if the value of the position does not depend on the accrual */
+/* Value of a position with an accrual, see tbcompress.h in rmobTB. dto can be NULL if it is not needed */
 
-static int readSeasoned(const Table* t, uint64_t index, int accrual, int* found, int* rmob, int* dto)
+static int readSeasoned(const Table* t, uint64_t index, int accrual, int* rmob, int* dto)
 {
+	int fresh, level = accrual > 0 ? accrual : -accrual;
+
+	if(!t->map[TYPE_XTRA] || !readRmob(t, index, &fresh))
+		return 0;
+
+	/* An accrual lower than the score after a reset makes no difference */
+
+	if(level < (fresh > 0 ? fresh : -fresh))
+	{
+		*rmob = fresh;
+		return !dto || readDto(t, index, dto);
+	}
+
 	Block* block = acquireBlock(t, TYPE_XTRA, index);
 	if(!block)
 		return 0;
 
+	const uint8_t* raw = block->raw;
 	uint64_t i = index % t->blockSize[TYPE_XTRA], n = blockPositions(t, TYPE_XTRA, block->number);
+	int needsFreshDto = 0, ok = 1;
 
-	int count = block->raw[i], ok = 1;
-	*found = count > 0;
-
-	if(count)
+	if(raw[1 + i] == XTRA_INDEPENDENT)
 	{
-		size_t total = (size_t) (block->rawSize - n) / 4, first = block->ranks[i / RANK_STEP];
+		*rmob = fresh;
+		needsFreshDto = 1;
+		if(dto)
+			*dto = 0;
+	}
+	else
+	{
+		size_t total = (size_t) (block->rawSize - 1 - 2 * n) / 4, begin = block->ranks[i / RANK_STEP];
 		for(uint64_t j = i - i % RANK_STEP; j < i; j++)
-			first += block->raw[j];
+			begin += xtraCount(raw, n, j, 0) + xtraCount(raw, n, j, 1);
 
-		const uint8_t* accruals = block->raw + n + first;
+		const uint8_t* accruals = raw + 1 + 2 * n;
 		const uint8_t* scores = accruals + total;
 		const uint8_t* dtoLow = accruals + 2 * total;
 		const uint8_t* dtoHigh = accruals + 3 * total; /* with the flag */
 
 		/* Entries for a conceded accrual come first, then the ones for a secured accrual. Both start from the highest accrual */
 
-		int begin = 0, end = 1, level = accrual > 0 ? accrual : -accrual;
-		while((end < count) && (accruals[end] < accruals[end - 1]))
-			end++;
 		if(accrual > 0)
-		{
-			begin = end;
-			end = count;
-		}
+			begin += xtraCount(raw, n, i, 0);
+		size_t end = begin + xtraCount(raw, n, i, accrual > 0), next = begin; /* first entry whose accrual is lower than the one given */
+		while((next < end) && (accruals[next] >= level))
+			next++;
 
-		int entry = begin - 1; /* last entry whose accrual is at least the one given */
-		while((entry + 1 < end) && (accruals[entry + 1] >= level))
-			entry++;
-
-		if(entry < begin)
-			ok = 0;
-		else if(dtoHigh[entry] & (XTRA_TRACKS >> 8))
+		if((next == begin) || (dtoHigh[next - 1] & (XTRA_TRACKS >> 8))) /* the value is the accrual itself, also before the first entry */
 		{
 			*rmob = accrual;
-			*dto = 0;
+			if(dto)
+				*dto = 0;
 		}
 		else
 		{
-			*rmob = (int) scores[entry] - 128;
-			*dto = dtoLow[entry] | ((dtoHigh[entry] & 7) << 8);
+			int differences = raw[0] == XTRA_DIFFERENCES;
+			*rmob = ((scores[next - 1] + (differences ? fresh + 128 : 0)) & 255) - 128;
+			if(dto)
+				*dto = dtoLow[next - 1] | ((dtoHigh[next - 1] & 7) << 8);
+			needsFreshDto = differences;
 		}
 	}
 
 	releaseBlock(block);
+
+	if(dto && needsFreshDto)
+	{
+		int freshDto;
+		ok = readDto(t, index, &freshDto);
+		*dto = (*dto + freshDto) & 2047;
+	}
 	return ok;
 }
 
@@ -1127,16 +1158,14 @@ RMOB_API int rmob_probe_seasoned(const RmobPosition* position, int accrual, int*
 	if((accrual > RMOB_MAX_ACCRUAL) || (accrual < -RMOB_MAX_ACCRUAL) || !isValid(position))
 		return 0;
 
-	int epFound, epScore = 0, found, score = 0, distance = 0;
+	int epFound, epScore = 0, score = 0, distance = 0;
 	uint64_t index;
 
 	if(!probeEnPassant(position, &epFound, &epScore, NULL) || epFound) /* just after a reset, there can't be an accrual */
 		return 0;
 
 	const Table* t = locate(position, &index);
-	if(!t || !readSeasoned(t, index, accrual, &found, &score, &distance))
-		return 0;
-	if(!found && (!readRmob(t, index, &score) || (dto && !readDto(t, index, &distance))))
+	if(!t || !readSeasoned(t, index, accrual, &score, dto ? &distance : NULL))
 		return 0;
 
 	*rmob = score;

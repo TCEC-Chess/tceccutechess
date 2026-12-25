@@ -68,7 +68,7 @@ RMOB_API int rmob_probe_dto(const RmobPosition* position, int* rmob, int* dto);
 
 /*
  * Score and distance to outcome of a position reached with an accrual, the best mobility obtained by either side since the
- * last reset. Uses the .xtra file, and also the .rmob and .dto files for positions whose value does not depend on the accrual.
+ * last reset. Uses the .xtra and .rmob files, and also the .dto file if dto is needed.
  * dto can be NULL if it is not needed, the .dto file is not used then. If the accrual itself is the outcome, dto is 0.
  *
  * accrual is on the same scale as the scores, from the point of view of the side to play: positive if the side to play has
