@@ -201,7 +201,7 @@ Losses on time, illegal moves, resignations and disconnections work as in other 
 
 ### Syzygy and the fifty-move rule
 
-With `-tb`, a game is stopped as soon as the Syzygy tablebases show that one side wins.
+With `-tb`, a game is stopped as soon as the Syzygy tablebases show that one side wins. Tablebases of up to 7 pieces are supported.
 
 **Give both kinds of Syzygy files, `.rtbw` and `.rtbz`.** With the `.rtbw` files only, some wins are adjudicated later. These files don't tell how long a win takes, so Cute Chess can't know if it comes before the fifty-move rule. It waits for the next capture or pawn move, when the count starts again.
 
