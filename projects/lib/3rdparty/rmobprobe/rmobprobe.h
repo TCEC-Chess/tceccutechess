@@ -1,7 +1,7 @@
 /*
  * rmobprobe.h - probing of reset mobility tablebases (.rmob, .dto and .xtra files made by rmobTB)
  *
- * Can be included from C or C++. rmob_init and rmob_free must not run at the same time as anything else, the probe
+ * Can be included from C or C++. rmob_init, rmob_add and rmob_free must not run at the same time as anything else, the probe
  * functions can be called from any number of threads.
  *
  * SCORES are from the point of view of the side to play, from -127 to 127, higher is better:
@@ -21,6 +21,7 @@
 #ifndef RMOBPROBE_H_
 #define RMOBPROBE_H_
 
+#include <stddef.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -52,6 +53,14 @@ typedef struct RmobPosition
  * Replaces the tables opened by a previous call. Returns the number of pieces of the largest table, 0 if there is none.
  */
 RMOB_API int rmob_init(const char* paths);
+
+/*
+ * Adds a table which is already in memory, for instance embedded in the program. name is the one of its file, like
+ * "KQvK.rmob". Does nothing if this file has already been opened, so call it after rmob_init, with "" if there is no folder.
+ * data is not copied: it has to stay in memory until rmob_free or the next rmob_init.
+ * Returns the number of pieces of the table, 0 if it is not a valid one.
+ */
+RMOB_API int rmob_add(const char* name, const void* data, size_t size);
 
 RMOB_API void rmob_free(void);
 

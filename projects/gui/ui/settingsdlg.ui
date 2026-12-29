@@ -160,7 +160,7 @@
          <item>
           <widget class="QLineEdit" name="m_rmobPathEdit">
            <property name="toolTip">
-            <string>Folders of the .rmob, .dto and .xtra files, separated by ':'. Once tablebases are loaded, changes apply after a restart.</string>
+            <string>Folders of the .rmob, .dto and .xtra files, separated by ':'. Not needed up to 3 pieces, which are built in. Once a new game or tournament has been opened, changes apply after a restart.</string>
            </property>
           </widget>
          </item>

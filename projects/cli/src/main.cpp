@@ -1113,7 +1113,8 @@ EngineMatch* parseMatch(const QStringList& args, CuteChessCoreApplication& app)
 
 	match->setOutputFormats(wantsPgnFormat, wantsJsonFormat);
 
-	// The rules depend on these tablebases, so don't start without them
+	// The rules depend on these tablebases, so don't start without the ones of
+	// the given path. Without a path, there are the ones of the program.
 	if (tMap.value("rMob").toBool())
 	{
 		const QString path = tMap.value("rMobPath").toString();
@@ -1126,7 +1127,10 @@ EngineMatch* parseMatch(const QStringList& args, CuteChessCoreApplication& app)
 		}
 		else
 		{
-			qWarning("Could not load reset mobility tablebases from rMobPath \"%s\"", qUtf8Printable(path));
+			if (RmobTablebase::cardinality() == 0)
+				qWarning("Reset mobility is not supported by this build");
+			else
+				qWarning("Could not load reset mobility tablebases from rMobPath \"%s\"", qUtf8Printable(path));
 			delete match;
 			delete tournament;
 			return nullptr;

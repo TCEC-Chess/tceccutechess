@@ -89,10 +89,10 @@ Options:
   -tbpieces N		Only use tablebase adjudication for positions with
 			N pieces or less.
   -tbignore50		Disable the fifty move rule for tablebase adjudication.
-  -rmob			Play for reset mobility instead of normal chess. Needs
-			'-rmobpath'. UCI engines are told so by 'rmob' at the end
-			of each 'go' command, and need their own tablebases, for
-			instance with option.RmobPath=PATHS.
+  -rmob			Play for reset mobility instead of normal chess. UCI
+			engines are told so by 'rmob' at the end of each 'go'
+			command. They have their own tablebases, for instance
+			with option.RmobPath=PATHS.
 			With as many pieces as its largest tablebase, or less,
 			the fifty move and insufficient material rules are
 			ignored, and the game ends when the best reset mobility
@@ -105,6 +105,8 @@ Options:
 			'KomiResult' tag. See docs/rmob.md.
   -rmobpath PATHS	Colon-delimited list of paths to the reset mobility
 			tablebases (.rmob, .dto and .xtra files) of Cute Chess.
+			Not needed for the ones of up to 3 pieces, which are
+			built in.
   -rmobdelay N		Wait N seconds after each move in the positions which are
 			in the reset mobility tablebases, for the spectators.
   -tournament TYPE	Set the tournament type to TYPE, which can be one of:

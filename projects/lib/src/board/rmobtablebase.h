@@ -51,16 +51,20 @@ class LIB_EXPORT RmobTablebase
 
 		/*!
 		 * Loads the tablebases from the folders listed in \a paths,
-		 * separated by ':'.
+		 * separated by ':'. The ones of up to 3 pieces are part of the
+		 * program, and are used if they aren't in the folders.
 		 *
-		 * Returns true if any is found; otherwise returns false.
-		 * They are only loaded once, as games may be using them: does
-		 * nothing if there are some already.
+		 * Returns false if \a paths isn't empty and nothing is found
+		 * there, or if reset mobility isn't supported on this system.
+		 * They are only loaded once, as games may be using them: the
+		 * next calls do nothing, and return the same value.
 		 */
 		static bool initialize(const QString& paths);
 		/*!
 		 * Returns the number of pieces, kings and pawns included, of the
-		 * largest tablebase, or 0 if no tablebases are loaded.
+		 * largest tablebase, or 0 if reset mobility isn't supported on
+		 * this system. Loads the ones of the program if initialize()
+		 * hasn't been called.
 		 */
 		static int cardinality();
 		/*!

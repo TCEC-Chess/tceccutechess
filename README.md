@@ -48,10 +48,11 @@ opponent with as few legal moves as possible. There are three kinds of games:
 | | You give | Engines are told |
 |---|---|---|
 | Normal chess | nothing | `go ...` |
-| Reset mobility | `-rmob -rmobpath PATHS` | `go ... rmob` |
+| Reset mobility | `-rmob` | `go ... rmob` |
 | With a komi | the same, and a tag like `[Komi "3.75"]` in the PGN openings | `go ... komi 3.75` |
 
-For example, where the engines and Cute Chess each need the tablebases:
+Cute Chess has the tablebases of up to 3 pieces built in. For example, with
+larger ones, which the engines and Cute Chess each read:
 
     $ TB=/tb/rmob:/tb/dto:/tb/xtra
     $ cutechess-cli -engine name=A cmd=engine1 -engine name=B cmd=engine2 -each proto=uci tc=60+1 option.RmobPath=$TB -rmob -rmobpath $TB -pgnout games.pgn

@@ -237,8 +237,9 @@ void GameSettingsWidget::readSettings()
 	}
 
 	const QString rmobPath = s.value("ui/rmob_path").toString();
-	const bool rmobOk = RmobTablebase::cardinality() > 0
-		|| (!rmobPath.isEmpty() && RmobTablebase::initialize(rmobPath));
+	if (!RmobTablebase::initialize(rmobPath) && !rmobPath.isEmpty())
+		qWarning("No reset mobility tablebases in \"%s\"", qUtf8Printable(rmobPath));
+	const bool rmobOk = RmobTablebase::cardinality() > 0;
 	ui->m_rmobCheck->setEnabled(rmobOk);
 
 	s.beginGroup("games");

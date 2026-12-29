@@ -189,13 +189,12 @@ pieces or less.
 Disable the fifty move rule for tablebase adjudication.
 .It Fl rmob
 Play for reset mobility instead of normal chess.
-Needs
-.Fl rmobpath .
 UCI engines are told so by
 .Em rmob
 at the end of each
 .Em go
-command, and need their own tablebases, for instance with
+command.
+They have their own tablebases, for instance with
 .Cm option.RmobPath Ns = Ns Ar paths .
 .Pp
 With as many pieces as the largest reset mobility tablebase, or less, the fifty move and
@@ -217,6 +216,7 @@ instead of
 and the winner is written to the KomiResult PGN tag.
 .It Fl rmobpath Ar paths
 Colon-delimited list of paths to the reset mobility tablebases of Cute Chess.
+Not needed for the ones of up to 3 pieces, which are built in.
 .It Fl rmobdelay Ar n
 Wait
 .Ar n
