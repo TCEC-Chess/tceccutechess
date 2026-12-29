@@ -176,9 +176,11 @@ equals zero (default).
 .It Fl tb Ar paths
 Adjudicate games using Syzygy tablebases.
 .Ar Paths
-should be semicolon-delimited list of paths to the compressed tablebase files.
-Both the WDL (.rtbw) and the DTZ (.rtbz) files are required.
-Up to 7 pieces are supported.
+should be semicolon-delimited list of paths to the compressed tablebase files,
+for up to 7 pieces.
+The WDL files (.rtbw) are required.
+Without the DTZ files (.rtbz), some wins are only adjudicated after the next
+capture or pawn move, because of the fifty move rule.
 .It Fl tbpieces Ar N
 Only use tablebase adjudication for positions with
 .Ar N
