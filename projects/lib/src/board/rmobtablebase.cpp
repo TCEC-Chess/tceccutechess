@@ -17,7 +17,11 @@
 */
 
 #include "rmobtablebase.h"
+#include <QAtomicInt>
+#include <QDir>
 #include <QFile>
+#include <QMutex>
+#include <QVector>
 #include "westernboard.h"
 #ifdef USE_RMOB
 #include <rmobprobe.h>
@@ -25,23 +29,67 @@
 
 namespace {
 
+QMutex s_mutex;
+QAtomicInt s_initialized(0);
+bool s_pathsOk = false;
 int s_cardinality = 0;
+
+#ifdef USE_RMOB
+// Adds the tablebases of the program to the ones of the folders
+int addEmbedded()
+{
+	// The tablebases stay in use until the end
+	static QVector<QByteArray> s_embedded;
+	int largest = 0;
+
+	const QDir dir(":/rmob");
+	const auto names = dir.entryList(QDir::Files);
+	for (const QString& name : names)
+	{
+		QFile file(dir.filePath(name));
+		if (!file.open(QIODevice::ReadOnly))
+			continue;
+		s_embedded.append(file.readAll());
+		const QByteArray& data = s_embedded.last();
+		largest = qMax(largest, rmob_add(name.toLatin1().constData(),
+						 data.constData(), size_t(data.size())));
+	}
+	return largest;
+}
+#endif
 
 } // anonymous namespace
 
+#ifdef USE_RMOB
+// The resources of a static library need this, outside of any namespace
+static void initRmobResources()
+{
+	Q_INIT_RESOURCE(rmobtables);
+}
+#endif
+
 bool RmobTablebase::initialize(const QString& paths)
 {
+	QMutexLocker locker(&s_mutex);
+	if (s_initialized.loadAcquire() == 0)
+	{
 #ifdef USE_RMOB
-	if (s_cardinality == 0)
-		s_cardinality = rmob_init(QFile::encodeName(paths).constData());
+		initRmobResources();
+		const int found = rmob_init(QFile::encodeName(paths).constData());
+		s_pathsOk = found > 0 || paths.isEmpty();
+		s_cardinality = qMax(found, addEmbedded());
 #else
-	Q_UNUSED(paths);
+		Q_UNUSED(paths);
 #endif
-	return s_cardinality > 0;
+		s_initialized.storeRelease(1);
+	}
+	return s_pathsOk && s_cardinality > 0;
 }
 
 int RmobTablebase::cardinality()
 {
+	if (s_initialized.loadAcquire() == 0)
+		initialize(QString());
 	return s_cardinality;
 }
 

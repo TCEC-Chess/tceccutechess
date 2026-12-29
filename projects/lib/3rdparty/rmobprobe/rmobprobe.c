@@ -65,6 +65,7 @@ typedef struct Table
 	uint64_t size[2];
 	const uint8_t* map[TYPES];
 	size_t mapSize[TYPES];
+	int inMemory[TYPES]; /* given to rmob_add, not mapped from a file */
 	uint32_t blockSize[TYPES]; /* in positions */
 	struct Block** kept[TYPES]; /* all the blocks read so far, only if RMOB_CACHE_MB is 0. Not used for scores */
 } Table;
@@ -1186,10 +1187,35 @@ static void closeTable(Table* t)
 			if(t->kept[type][i])
 				freeBlock(t->kept[type][i]);
 		free(t->kept[type]);
-		if(t->map[type])
+		if(t->map[type] && !t->inMemory[type])
 			munmap((void*) (uintptr_t) t->map[type], t->mapSize[type]);
 	}
 	free(t);
+}
+
+/* Checks the content of a file, and gives it to the table. Returns 1 if it is good */
+
+static int useFile(Table* t, int type, const void* map, size_t size)
+{
+	FileHeader h;
+	if(size < sizeof(FileHeader))
+		return 0;
+	memcpy(&h, map, sizeof(FileHeader));
+	int goodBlocks = h.blockPositions && (h.blockPositions <= MAX_BLOCK_POSITIONS);
+	uint64_t nBlocks = goodBlocks ? (t->size[0] + t->size[1] + h.blockPositions - 1) / h.blockPositions : 0;
+
+	if((h.magic != FILE_MAGIC) || (h.version != versions[type]) || (h.type != (uint32_t) type) || !goodBlocks
+			|| (h.size[0] != t->size[0]) || (h.size[1] != t->size[1]) || (h.nBlocks != nBlocks) || memcmp(h.material, t->material, sizeof(h.material))
+			|| ((size - sizeof(FileHeader)) / sizeof(FileBlock) < nBlocks))
+		return 0;
+
+	if(!RMOB_CACHE_MB && (type != TYPE_RMOB) && !(t->kept[type] = (Block**) calloc(nBlocks, sizeof(Block*))))
+		return 0;
+
+	t->map[type] = (const uint8_t*) map;
+	t->mapSize[type] = size;
+	t->blockSize[type] = h.blockPositions;
+	return 1;
 }
 
 static int openFile(Table* t, int type, const char* path)
@@ -1206,29 +1232,13 @@ static int openFile(Table* t, int type, const char* path)
 	if(map == MAP_FAILED)
 		return 0;
 
-	FileHeader h;
-	memcpy(&h, map, sizeof(FileHeader));
-	int goodBlocks = h.blockPositions && (h.blockPositions <= MAX_BLOCK_POSITIONS);
-	uint64_t nBlocks = goodBlocks ? (t->size[0] + t->size[1] + h.blockPositions - 1) / h.blockPositions : 0;
-
-	if((h.magic != FILE_MAGIC) || (h.version != versions[type]) || (h.type != (uint32_t) type) || !goodBlocks
-			|| (h.size[0] != t->size[0]) || (h.size[1] != t->size[1]) || (h.nBlocks != nBlocks) || memcmp(h.material, t->material, sizeof(h.material))
-			|| (((size_t) s.st_size - sizeof(FileHeader)) / sizeof(FileBlock) < nBlocks))
-	{
-		munmap(map, (size_t) s.st_size);
-		return 0;
-	}
-
-	if(!RMOB_CACHE_MB && (type != TYPE_RMOB) && !(t->kept[type] = (Block**) calloc(nBlocks, sizeof(Block*))))
+	if(!useFile(t, type, map, (size_t) s.st_size))
 	{
 		munmap(map, (size_t) s.st_size);
 		return 0;
 	}
 
 	posix_madvise(map, (size_t) s.st_size, POSIX_MADV_RANDOM);
-	t->map[type] = (const uint8_t*) map;
-	t->mapSize[type] = (size_t) s.st_size;
-	t->blockSize[type] = h.blockPositions;
 	return 1;
 }
 
@@ -1311,6 +1321,62 @@ RMOB_API int rmob_init(const char* paths)
 
 	memset(material, 0, sizeof(material));
 	return openTables(material, 0, 0, 2, paths);
+}
+
+RMOB_API int rmob_add(const char* name, const void* data, size_t size)
+{
+	static const char letters[] = "PNBRQ";
+	uint8_t material[2][5];
+	int color = -1, nPieces = 0, type = 0;
+
+	if(!initIndex())
+		return 0;
+
+	memset(material, 0, sizeof(material));
+	for(; *name && (*name != '.'); name++)
+	{
+		if((*name == 'v') && (color == 0) && (name[1] == 'K'))
+			continue;
+
+		const char* letter = strchr(letters, *name);
+		if((*name == 'K') && (color < 1))
+			color++;
+		else if(letter && (color >= 0))
+			material[color][letter - letters]++;
+		else
+			return 0;
+		if(++nPieces > RMOB_MAX_PIECES)
+			return 0;
+	}
+	if((color != 1) || (*name != '.') || !isStrongerOrEqual(material[0], material[1]))
+		return 0;
+	while((type < TYPES) && strcmp(name + 1, extensions[type]))
+		type++;
+	if(type == TYPES)
+		return 0;
+
+	Table* t = tables[materialKey(material)];
+	int isNew = !t;
+	if(isNew)
+	{
+		t = (Table*) malloc(sizeof(Table));
+		if(!t)
+			return 0;
+		initTable(t, material);
+	}
+
+	if(!t->map[type])
+	{
+		if(!useFile(t, type, data, size))
+		{
+			if(isNew)
+				closeTable(t);
+			return 0;
+		}
+		t->inMemory[type] = 1;
+	}
+	tables[materialKey(material)] = t;
+	return nPieces;
 }
 
 RMOB_API void rmob_free(void)

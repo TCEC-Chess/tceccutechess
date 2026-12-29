@@ -539,7 +539,7 @@
         <bool>false</bool>
        </property>
        <property name="toolTip">
-        <string>When few enough pieces are left for the reset mobility tablebases, play until the best reset mobility is reached, without the fifty move rule. The path to the tablebases is in the settings.</string>
+        <string>When few enough pieces are left for the reset mobility tablebases, play until the best reset mobility is reached, without the fifty move rule. The tablebases of up to 3 pieces are built in, the path to larger ones is in the settings.</string>
        </property>
        <property name="text">
         <string>Reset mobility</string>

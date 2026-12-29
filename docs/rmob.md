@@ -12,7 +12,7 @@ Cute Chess can play such games, tell the engines about it, stop when nothing bet
 
 | | Normal chess | Reset mobility | Reset mobility with a komi |
 |---|---|---|---|
-| **You give** | nothing | `-rmob -rmobpath PATHS` | the same, and openings with a `Komi` tag |
+| **You give** | nothing | `-rmob` | the same, and openings with a `Komi` tag |
 | **Engines are told** | `go ...` | `go ... rmob` | `go ... komi 3.75` |
 | **They play for** | win, draw or loss | the best score | a score better than the komi, or as good as it |
 | **In the PGN file** | `Result` | `Result`, `RmobScore` | `Result`, `RmobScore`, `Komi`, `KomiResult` |
@@ -21,10 +21,9 @@ Cute Chess can play such games, tell the engines about it, stop when nothing bet
 
 ## Quick start
 
-You need:
+You need engines which know reset mobility: [mobFish](https://github.com/windfishballad/Stockfish/tree/rMob) or [lc0](https://github.com/windfishballad/lc0/tree/rMob-bt6).
 
-- the reset mobility tablebases: `.rmob`, `.dto` and `.xtra` files, made by [rmobTB](https://github.com/windfishballad/rmobTB)
-- engines which know reset mobility: [mobFish](https://github.com/windfishballad/Stockfish/tree/rMob) or [lc0](https://github.com/windfishballad/lc0/tree/rMob-bt6)
+**The tablebases of up to 3 pieces are built into Cute Chess**, so nothing has to be installed. The larger ones are recommended, as games can then be stopped earlier, at their best reset mobility. They are `.rmob`, `.dto` and `.xtra` files, made by [rmobTB](https://github.com/windfishballad/rmobTB).
 
 Paths are separated by `:`. They are given twice, as Cute Chess and the engines each read the tablebases on their own: **`-rmobpath` for Cute Chess, `option.RmobPath` for the engines.**
 
@@ -65,24 +64,24 @@ Leave `-rmob` out. The engines then play normal chess, even if `option.RmobPath`
 
 | Option | Effect |
 |---|---|
-| `-rmob` | Plays reset mobility games. Needs `-rmobpath`. |
-| `-rmobpath PATHS` | Folders of the tablebases, separated by `:` |
+| `-rmob` | Plays reset mobility games. |
+| `-rmobpath PATHS` | Folders of the tablebases, separated by `:`. Without it, Cute Chess only has the built-in ones, up to 3 pieces. |
 | `-rmobdelay N` | Waits N seconds after each move in rMob tablebase positions, so that spectators can follow engines which move at once. Decimals are allowed. The clocks don't run meanwhile. |
 
 With `-tournamentfile`, these three settings are saved in the file and used again by `-resume`.
 
 ## Graphical interface
 
-1. In *Tools > Settings*, *General* tab, fill in *Reset mobility tablebases paths*.
+1. If you have tablebases of more than 3 pieces: in *Tools > Settings*, *General* tab, fill in *Reset mobility tablebases paths*.
 2. In the game settings of a new game or a new tournament, tick *Reset mobility*, and set *Delay after each move* if needed.
 
-The *Reset mobility* box can't be ticked until tablebases are found. Once they are loaded, a new path applies after a restart. For a komi, use an opening suite in PGN format, as above.
+Once a new game or a new tournament has been opened, a new path applies after a restart. For a komi, use an opening suite in PGN format, as above.
 
 ## Problems
 
 | What you see | Why |
 |---|---|
-| The match doesn't start | No tablebase was found in the folders of `-rmobpath`. |
+| The match doesn't start | No tablebase was found in the folders of `-rmobpath`. Correct them, or leave the option out to play with the built-in tablebases. |
 | `The komi is ignored` | The opening has a `Komi` tag, but `-rmob` is missing. |
 | `Invalid komi in the opening` | It has to be a multiple of 0.25, between -64 and 64. The game is played without komi. |
 | Engines don't seem to care about reset mobility | They don't have `option.RmobPath`, or they are versions which don't know `rmob`: see [Engines](#engines). |
@@ -154,7 +153,7 @@ As in Go, a komi compensates for the advantage of the first move. **White has to
 
 ## How a game ends
 
-The rules depend on the number of pieces on the board, kings and pawns included. An **rMob tablebase position** has as many pieces as the largest reset mobility tablebase found, or fewer: with 4-piece tablebases, 4 pieces or fewer. The Syzygy tablebases don't count here, even if they have more pieces.
+The rules depend on the number of pieces on the board, kings and pawns included. An **rMob tablebase position** has as many pieces as the largest reset mobility tablebase found, or fewer: with 4-piece tablebases, 4 pieces or fewer, and 3 with only the built-in ones. The Syzygy tablebases don't count here, even if they have more pieces.
 
 | | More pieces | rMob tablebase position |
 |---|---|---|
@@ -272,4 +271,5 @@ Cute Chess tells UCI engines what they play for at the end of **each** `go` comm
 ## Limits
 
 - This is made for standard chess.
+- Windows builds of Cute Chess don't support it: the reader of the tablebases needs Linux or macOS.
 - If a tablebase is missing for a position, or if castling is still possible in it, Cute Chess shows a warning and the game goes on, without the fifty-move rule. Only a mate, a stalemate, a repetition or an adjudication can end it, until a position which is in the tablebases is reached.
