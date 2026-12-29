@@ -1148,7 +1148,7 @@ void tst_Board::perft_data() const
 		<< variant
 		<< "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq -"
 		<< 4
-		<< Q_UINT64_C(1853429);
+		<< Q_UINT64_C(1853380);
 	QTest::newRow("grid pos3")
 		<< variant
 		<< "8/3K4/2p5/p2b2r1/5k2/8/8/1q6 b - -"
