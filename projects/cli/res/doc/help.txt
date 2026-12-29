@@ -83,7 +83,7 @@ Options:
   -tb PATHS		Adjudicate games using Syzygy tablebases. PATHS should
 			be semicolon-delimited list of paths to the compressed
 			tablebase files. Both the WDL (.rtbw) and the DTZ (.rtbz)
-			files are required.
+			files are required. Up to 7 pieces are supported.
   -tbpieces N		Only use tablebase adjudication for positions with
 			N pieces or less.
   -tbignore50		Disable the fifty move rule for tablebase adjudication.
