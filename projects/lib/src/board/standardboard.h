@@ -46,6 +46,7 @@ class LIB_EXPORT StandardBoard : public WesternBoard
 		virtual QString variant() const;
 		virtual QString defaultFenString() const;
 		virtual Result tablebaseResult(unsigned int* dtm = nullptr) const;
+		virtual bool hasRmobScores() const;
 		virtual bool isRmobEnabled() const;
 		virtual bool isRmobPosition() const;
 		virtual int concededRmob();

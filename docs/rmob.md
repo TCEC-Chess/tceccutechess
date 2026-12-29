@@ -65,7 +65,7 @@ Leave `-rmob` out. The engines then play normal chess, even if `option.RmobPath`
 | Option | Effect |
 |---|---|
 | `-rmob` | Plays reset mobility games. |
-| `-rmobpath PATHS` | Folders of the tablebases, separated by `:`. Without it, Cute Chess only has the built-in ones, up to 3 pieces. |
+| `-rmobpath PATHS` | Folders of the tablebases, separated by `:`. Without it, Cute Chess only has the built-in ones, up to 3 pieces. Without `-rmob`, they are only used to write `rmob=` in the comments of the moves. |
 | `-rmobdelay N` | Waits N seconds after each move in rMob tablebase positions, so that spectators can follow engines which move at once. Decimals are allowed. The clocks don't run meanwhile. |
 
 With `-tournamentfile`, these three settings are saved in the file and used again by `-resume`.
@@ -241,10 +241,10 @@ A game with a komi has two more tags. `Komi` can be read again as an opening, an
 [KomiResult "1-0"]
 ```
 
-In the comments of the moves, the scores are after the move, from White's point of view and written as in `RmobScore`:
+In the comments of the moves, `acc=` and `rmob=` are written **in every game of normal chess or Chess960, with or without `-rmob`**. For `rmob=` in the games without `-rmob`, just give the tablebases with `-rmobpath`. The scores are after the move, from White's point of view and written as in `RmobScore`:
 
 - `acc=` is the accrual, including what the side to play next concedes. It is `0` if there is none.
-- `rmob=` is the score with best play from the tablebases, taking the accrual into account. It is left out if the position isn't in the tablebases. The game ends when it is equal to the accrual.
+- `rmob=` is the score with best play from the tablebases, taking the accrual into account. It is left out if the position isn't in the tablebases. With `-rmob`, the game ends when it is equal to the accrual. Without it, the fifty-move rule still applies to the game but not to this score.
 - After a checkmate or a stalemate, both are its score.
 - `rtb=` is the number of reset mobility tablebase hits of the engine, or `null` if it doesn't report them.
 - `R50=` stays at 50 in rMob tablebase positions, as the fifty-move rule is ignored.

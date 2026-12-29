@@ -1073,14 +1073,18 @@ QString StandardBoard::defaultFenString() const
 	return "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 }
 
-bool StandardBoard::isRmobEnabled() const
+bool StandardBoard::hasRmobScores() const
 {
-	if (!WesternBoard::isRmobEnabled() || RmobTablebase::cardinality() == 0)
-		return false;
-
 	// Not for the variants which are based on this class
 	const QString name = variant();
 	return name == "standard" || name == "fischerandom";
+}
+
+bool StandardBoard::isRmobEnabled() const
+{
+	return WesternBoard::isRmobEnabled()
+		&& RmobTablebase::cardinality() > 0
+		&& hasRmobScores();
 }
 
 bool StandardBoard::isRmobPosition() const
@@ -1091,7 +1095,7 @@ bool StandardBoard::isRmobPosition() const
 
 int StandardBoard::concededRmob()
 {
-	if (!isRmobEnabled())
+	if (!hasRmobScores())
 		return 0;
 
 	// As in the tablebases, en passant captures are not counted
@@ -1110,7 +1114,8 @@ int StandardBoard::concededRmob()
 
 bool StandardBoard::probeRmob(int accrual, int* score) const
 {
-	if (!isRmobPosition())
+	if (!hasRmobScores()
+	||  pieceCount() + pawnCount() > RmobTablebase::cardinality())
 		return false;
 
 	for (int side = Side::White; side <= Side::Black; side++)

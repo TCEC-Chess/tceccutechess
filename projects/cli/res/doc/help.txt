@@ -106,7 +106,9 @@ Options:
   -rmobpath PATHS	Colon-delimited list of paths to the reset mobility
 			tablebases (.rmob, .dto and .xtra files) of Cute Chess.
 			Not needed for the ones of up to 3 pieces, which are
-			built in.
+			built in. Without '-rmob', they are only used to write
+			the score with best play ('rmob=') in the comments of
+			the moves. The accrual ('acc=') is always written.
   -rmobdelay N		Wait N seconds after each move in the positions which are
 			in the reset mobility tablebases, for the spectators.
   -tournament TYPE	Set the tournament type to TYPE, which can be one of:

@@ -1137,6 +1137,17 @@ EngineMatch* parseMatch(const QStringList& args, CuteChessCoreApplication& app)
 		}
 	}
 
+	// Without -rmob, they are only used to write the scores in the PGN
+	else if (tMap.contains("rMobPath"))
+	{
+		const QString path = tMap.value("rMobPath").toString();
+		if (RmobTablebase::initialize(path))
+			qInfo("Reset mobility tablebases: up to %d pieces",
+			      RmobTablebase::cardinality());
+		else
+			qWarning("Could not load reset mobility tablebases from rMobPath \"%s\"", qUtf8Printable(path));
+	}
+
 	if (tMap.contains("eloKfactor"))
 		match->setEloKfactor(tMap["eloKfactor"].toDouble());
 
