@@ -1433,14 +1433,14 @@ Result WesternBoard::result()
 			break;
 		}
 	}
-	if (material <= 1)
+	if (material <= 1 && !isRmobPosition())
 	{
 		str = tr("Insufficient material");
 		return Result(Result::Draw, Side::NoSide, str);
 	}
 
 	// 50 move rule
-	if (m_reversibleMoveCount >= 100)
+	if (m_reversibleMoveCount >= 100 && !isRmobPosition())
 	{
 		str = tr("Fifty moves rule");
 		return Result(Result::Draw, Side::NoSide, str);

@@ -29,7 +29,8 @@ MoveEvaluation::MoveEvaluation()
 	  m_ponderhitRate(0),
 	  m_nodeCount(0),
 	  m_nps(0),
-	  m_tbHits(NULL_TBHITS)
+	  m_tbHits(NULL_TBHITS),
+	  m_rmobTbHits(NULL_TBHITS)
 {
 }
 
@@ -46,6 +47,7 @@ bool MoveEvaluation::operator==(const MoveEvaluation& other) const
 	&&  m_nodeCount == other.m_nodeCount
 	&&  m_nps == other.m_nps
 	&&  m_tbHits == other.m_tbHits
+	&&  m_rmobTbHits == other.m_rmobTbHits
 	&&  m_ponderMove == other.m_ponderMove)
 		return true;
 	return false;
@@ -64,6 +66,7 @@ bool MoveEvaluation::operator!=(const MoveEvaluation& other) const
 	||  m_nodeCount != other.m_nodeCount
 	||  m_nps != other.m_nps
 	||  m_tbHits != other.m_tbHits
+	||  m_rmobTbHits != other.m_rmobTbHits
 	||  m_ponderMove != other.m_ponderMove)
 		return true;
 	return false;
@@ -81,6 +84,7 @@ bool MoveEvaluation::isEmpty() const
 	&&  m_nodeCount == 0
 	&&  m_nps == 0
 	&&  m_tbHits == NULL_TBHITS
+	&&  m_rmobTbHits == NULL_TBHITS
 	&&  m_ponderMove.isEmpty())
 		return true;
 	return false;
@@ -157,6 +161,11 @@ quint64 MoveEvaluation::tbHits() const
 	return m_tbHits;
 }
 
+quint64 MoveEvaluation::rmobTbHits() const
+{
+	return m_rmobTbHits;
+}
+
 int MoveEvaluation::hashUsage() const
 {
 	return m_hashUsage;
@@ -193,6 +202,7 @@ void MoveEvaluation::clear()
 	m_nodeCount = 0;
 	m_nps = 0;
 	m_tbHits = NULL_TBHITS;
+	m_rmobTbHits = NULL_TBHITS;
 	m_hashUsage = 0;
 	m_ponderhitRate = 0;
 	m_pv.clear();
@@ -239,6 +249,11 @@ void MoveEvaluation::setTbHits(quint64 tbHits)
 	m_tbHits = tbHits;
 }
 
+void MoveEvaluation::setRmobTbHits(quint64 tbHits)
+{
+	m_rmobTbHits = tbHits;
+}
+
 void MoveEvaluation::setHashUsage(int hashUsage)
 {
 	m_hashUsage = hashUsage;
@@ -277,6 +292,8 @@ void MoveEvaluation::merge(const MoveEvaluation& other)
 		m_nps = other.m_nps;
 	if (other.m_tbHits != NULL_TBHITS)
 		m_tbHits = other.m_tbHits;
+	if (other.m_rmobTbHits != NULL_TBHITS)
+		m_rmobTbHits = other.m_rmobTbHits;
 	if (other.m_hashUsage)
 		m_hashUsage = other.m_hashUsage;
 	if (other.m_ponderhitRate)

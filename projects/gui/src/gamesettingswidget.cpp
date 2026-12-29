@@ -22,6 +22,7 @@
 #include <QSettings>
 
 #include <board/boardfactory.h>
+#include <board/rmobtablebase.h>
 #include <board/syzygytablebase.h>
 #include <engineconfiguration.h>
 #include <openingsuite.h>
@@ -102,6 +103,9 @@ GameSettingsWidget::GameSettingsWidget(QWidget *parent)
 		ui->m_diskAccessRadio->setEnabled(!str.isEmpty());
 	});
 
+	connect(ui->m_rmobCheck, &QCheckBox::toggled,
+		ui->m_rmobDelaySpin, &QWidget::setEnabled);
+
 	readSettings();
 }
 
@@ -143,6 +147,16 @@ GameAdjudicator GameSettingsWidget::adjudicator() const
 	ret.setTablebaseAdjudication(ui->m_tbCheck->isChecked(), false);
 
 	return ret;
+}
+
+bool GameSettingsWidget::rmob() const
+{
+	return ui->m_rmobCheck->isChecked();
+}
+
+int GameSettingsWidget::rmobMoveDelay() const
+{
+	return qRound(ui->m_rmobDelaySpin->value() * 1000);
 }
 
 OpeningSuite* GameSettingsWidget::openingSuite() const
@@ -222,6 +236,11 @@ void GameSettingsWidget::readSettings()
 		ui->m_tbCheck->setEnabled(tbOk);
 	}
 
+	const QString rmobPath = s.value("ui/rmob_path").toString();
+	const bool rmobOk = RmobTablebase::cardinality() > 0
+		|| (!rmobPath.isEmpty() && RmobTablebase::initialize(rmobPath));
+	ui->m_rmobCheck->setEnabled(rmobOk);
+
 	s.beginGroup("games");
 
 	ui->m_variantCombo->setCurrentText(s.value("variant").toString());
@@ -259,6 +278,8 @@ void GameSettingsWidget::readSettings()
 	s.endGroup();
 
 	ui->m_tbCheck->setChecked(tbOk && s.value("use_tb").toBool());
+	ui->m_rmobDelaySpin->setValue(s.value("rmob_delay").toDouble());
+	ui->m_rmobCheck->setChecked(rmobOk && s.value("use_rmob").toBool());
 	ui->m_ponderingCheck->setChecked(s.value("pondering").toBool());
 
 	s.endGroup();
@@ -355,6 +376,16 @@ void GameSettingsWidget::enableSettingsUpdates()
 	connect(ui->m_tbCheck, &QCheckBox::toggled, [=](bool checked)
 	{
 		QSettings().setValue("games/use_tb", checked);
+	});
+
+	connect(ui->m_rmobCheck, &QCheckBox::toggled, [=](bool checked)
+	{
+		QSettings().setValue("games/use_rmob", checked);
+	});
+	connect(ui->m_rmobDelaySpin, static_cast<void (QDoubleSpinBox::*)(double)>(&QDoubleSpinBox::valueChanged),
+		[=](double delay)
+	{
+		QSettings().setValue("games/rmob_delay", delay);
 	});
 
 	connect(ui->m_ponderingCheck, &QCheckBox::toggled, [=](bool checked)

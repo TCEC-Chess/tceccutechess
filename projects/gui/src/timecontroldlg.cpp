@@ -57,7 +57,7 @@ TimeControlDialog::TimeControlDialog(const TimeControl& tc,
 		onTournamentSelected();
 	}
 
-	ui->m_nodesSpin->setValue(tc.nodeLimit());
+	ui->m_nodesSpin->setValue(double(tc.nodeLimit()));
 	ui->m_pliesSpin->setValue(tc.plyLimit());
 	ui->m_marginSpin->setValue(tc.expiryMargin());
 }
@@ -144,7 +144,7 @@ TimeControl TimeControlDialog::timeControl() const
 		tc.setTimeIncrement(ui->m_incrementSpin->value() * 1000.0);
 	}
 
-	tc.setNodeLimit(ui->m_nodesSpin->value());
+	tc.setNodeLimit(qint64(ui->m_nodesSpin->value()));
 	tc.setPlyLimit(ui->m_pliesSpin->value());
 	tc.setExpiryMargin(ui->m_marginSpin->value());
 

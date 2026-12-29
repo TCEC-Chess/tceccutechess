@@ -267,6 +267,7 @@ Tournament* NewTournamentDialog::createTournament(GameManager* gameManager) cons
 	t->setStartDelay(ts->delayBetweenGames());
 
 	t->setAdjudicator(ui->m_gameSettings->adjudicator());
+	t->setRmob(ui->m_gameSettings->rmob(), ui->m_gameSettings->rmobMoveDelay());
 
 	t->setOpeningSuite(ui->m_gameSettings->openingSuite());
 	t->setOpeningDepth(ui->m_gameSettings->openingSuiteDepth());

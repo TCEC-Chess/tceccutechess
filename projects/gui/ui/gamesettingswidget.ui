@@ -532,6 +532,58 @@
     </widget>
    </item>
    <item>
+    <layout class="QHBoxLayout" name="m_rmobLayout">
+     <item>
+      <widget class="QCheckBox" name="m_rmobCheck">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
+       <property name="toolTip">
+        <string>When few enough pieces are left for the reset mobility tablebases, play until the best reset mobility is reached, without the fifty move rule. The path to the tablebases is in the settings.</string>
+       </property>
+       <property name="text">
+        <string>Reset mobility</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="m_rmobDelayLabel">
+       <property name="text">
+        <string>Delay after each move:</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+       </property>
+       <property name="buddy">
+        <cstring>m_rmobDelaySpin</cstring>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QDoubleSpinBox" name="m_rmobDelaySpin">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
+       <property name="toolTip">
+        <string>Slows down the engines in tablebase positions, so that the spectators can follow</string>
+       </property>
+       <property name="specialValueText">
+        <string>Off</string>
+       </property>
+       <property name="suffix">
+        <string> s</string>
+       </property>
+       <property name="decimals">
+        <number>1</number>
+       </property>
+       <property name="maximum">
+        <double>3600.000000000000000</double>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
     <widget class="QCheckBox" name="m_ponderingCheck">
      <property name="enabled">
       <bool>false</bool>

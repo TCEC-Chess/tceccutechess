@@ -102,6 +102,12 @@ class LIB_EXPORT MoveEvaluation
 		quint64 tbHits() const;
 
 		/*!
+		 * How many positions were found in reset mobility tablebases?
+		 * NULL_TBHITS if the engine doesn't report it.
+		 */
+		quint64 rmobTbHits() const;
+
+		/*!
 		 * How many permille of the engine's hash table is used?
 		 * \note For human players this is always 0.
 		 */
@@ -158,6 +164,9 @@ class LIB_EXPORT MoveEvaluation
 		/*! Sets the tablebase hits count to \a tbHits. */
 		void setTbHits(quint64 tbHits);
 
+		/*! Sets the reset mobility tablebase hits count to \a tbHits. */
+		void setRmobTbHits(quint64 tbHits);
+
 		/*! Sets the hash table usage to \a hashUsage permille. */
 		void setHashUsage(int hashUsage);
 
@@ -188,6 +197,7 @@ class LIB_EXPORT MoveEvaluation
 		quint64 m_nodeCount;
 		quint64 m_nps;
 		quint64 m_tbHits;
+		quint64 m_rmobTbHits;
 		QString m_pv;
 		QString m_ponderMove;
 };
