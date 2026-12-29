@@ -245,7 +245,7 @@ bool KnockoutTournament::shouldWeStop(int iWhite, int iBlack, const TournamentPa
 	{
 		if (((Tournament::playerAt(iWhite).builder()->strikes() + Tournament::playerAt(iWhite).crashes()) 
 				>= Tournament::strikes() ||
-			 (Tournament::playerAt(iBlack).builder()->strikes() + Tournament::playerAt(iWhite).crashes()) 
+			 (Tournament::playerAt(iBlack).builder()->strikes() + Tournament::playerAt(iBlack).crashes()) 
 				>= Tournament::strikes()))
 		{
 			m_should_we_stop_global = true;
