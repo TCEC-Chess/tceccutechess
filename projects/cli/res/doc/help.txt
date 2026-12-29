@@ -82,27 +82,29 @@ Options:
 			This limit is not in action if set to zero.
   -tb PATHS		Adjudicate games using Syzygy tablebases. PATHS should
 			be semicolon-delimited list of paths to the compressed
-			tablebase files. Only the DTZ tablebase files are
-			required.
+			tablebase files. Both the WDL (.rtbw) and the DTZ (.rtbz)
+			files are required.
   -tbpieces N		Only use tablebase adjudication for positions with
 			N pieces or less.
   -tbignore50		Disable the fifty move rule for tablebase adjudication.
-  -rmob			Reset mobility: load the tablebases from '-rmobpath'.
-			In positions with as many pieces as the largest one, or
-			less, there is no fifty move rule or insufficient
-			material rule, and the game is stopped when the best
-			reset mobility is reached. The score is written to the
-			'RmobScore' PGN tag, from White's point of view: g3.0,
-			-g12.5, or g0.0 for a mate. With '-tb', only wins and
-			losses are adjudicated, not draws.
-			The openings of a PGN file can have a komi, with a tag
-			like [Komi "3.75"]. UCI engines are told what they play
-			for by 'rmob', or 'komi 3.75', at the end of each 'go'
-			command. See docs/rmob.md.
+  -rmob			Play for reset mobility instead of normal chess. Needs
+			'-rmobpath'. UCI engines are told so by 'rmob' at the end
+			of each 'go' command, and need their own tablebases, for
+			instance with option.RmobPath=PATHS.
+			With as many pieces as its largest tablebase, or less,
+			the fifty move and insufficient material rules are
+			ignored, and the game ends when the best reset mobility
+			is reached. '-tb' only adjudicates wins and losses.
+			The score is written to the 'RmobScore' PGN tag, from
+			White's point of view: g3.0, -g12.5, or g0.0 for a mate.
+			To play with a komi, add a tag like [Komi "3.75"] to the
+			openings of a PGN file. Engines are then told 'komi 3.75'
+			instead of 'rmob', and the winner is written to the
+			'KomiResult' tag. See docs/rmob.md.
   -rmobpath PATHS	Colon-delimited list of paths to the reset mobility
-			tablebases (.rmob, .dto and .xtra files).
-  -rmobdelay N		Wait N seconds after each move in the positions where
-			'-rmob' applies.
+			tablebases (.rmob, .dto and .xtra files) of Cute Chess.
+  -rmobdelay N		Wait N seconds after each move in the positions which are
+			in the reset mobility tablebases, for the spectators.
   -tournament TYPE	Set the tournament type to TYPE, which can be one of:
 			'round-robin': Round-robin tournament (default)
 			'gauntlet': First engine plays against the rest

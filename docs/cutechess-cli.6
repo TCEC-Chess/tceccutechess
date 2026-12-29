@@ -177,7 +177,7 @@ equals zero (default).
 Adjudicate games using Syzygy tablebases.
 .Ar Paths
 should be semicolon-delimited list of paths to the compressed tablebase files.
-Only the DTZ tablebase files are required.
+Both the WDL (.rtbw) and the DTZ (.rtbz) files are required.
 .It Fl tbpieces Ar N
 Only use tablebase adjudication for positions with
 .Ar N
@@ -185,40 +185,40 @@ pieces or less.
 .It Fl tbignore50
 Disable the fifty move rule for tablebase adjudication.
 .It Fl rmob
-Reset mobility: load the tablebases from
+Play for reset mobility instead of normal chess.
+Needs
 .Fl rmobpath .
-In positions with as many pieces as the largest one, or less, there is no
-fifty move rule or insufficient material rule, and the game is stopped when
-the best reset mobility is reached.
+UCI engines are told so by
+.Em rmob
+at the end of each
+.Em go
+command, and need their own tablebases, for instance with
+.Cm option.RmobPath Ns = Ns Ar paths .
+.Pp
+With as many pieces as the largest reset mobility tablebase, or less, the fifty move and
+insufficient material rules are ignored, and the game ends when the best reset
+mobility is reached.
+.Fl tb
+only adjudicates wins and losses.
 The score is written to the RmobScore PGN tag, from White's point of view:
 g3.0, -g12.5, or g0.0 for a mate.
-With
-.Fl tb ,
-only wins and losses are adjudicated, not draws.
 .Pp
-If an opening of a PGN file has a Komi tag, for instance [Komi "3.75"], White
-has to get a better reset mobility than this to win the komi.
+To play with a komi, add a tag like [Komi "3.75"] to the openings of a PGN file.
+White then has to get a better reset mobility than this, otherwise Black wins
+the komi.
 If it is negative, Black has to.
-Its winner is written to the KomiResult PGN tag.
-.Pp
-UCI engines are told what they play for at the end of each
-.Em go
-command:
+Engines are told
+.Em komi 3.75
+instead of
 .Em rmob ,
-or
-.Em komi
-and its value.
-Without
-.Fl rmob
-neither is sent, and they play normal chess.
+and the winner is written to the KomiResult PGN tag.
 .It Fl rmobpath Ar paths
-Colon-delimited list of paths to the reset mobility tablebases.
+Colon-delimited list of paths to the reset mobility tablebases of Cute Chess.
 .It Fl rmobdelay Ar n
 Wait
 .Ar n
-seconds after each move in the positions where
-.Fl rmob
-applies.
+seconds after each move in the positions which are in the reset mobility
+tablebases, for the spectators.
 .It Fl tournament Ar type
 Set the tournament type, where
 .Ar type
