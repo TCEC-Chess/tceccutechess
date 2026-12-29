@@ -262,6 +262,18 @@ bool parseEngine(const QStringList& args, EngineData& data, QVariantMap stMap, Q
 
 			data.config.setRestartMode(mode);
 		}
+		// Seconds the engine has to start and to answer
+		else if (name == "timeout")
+		{
+			bool ok = false;
+			const int timeout = val.toInt(&ok);
+			if (!ok || timeout < 1 || timeout > 86400)
+			{
+				qWarning() << "Invalid timeout:" << val;
+				return false;
+			}
+			data.config.setTimeout(timeout);
+		}
 		// Trust all result claims coming from the engine?
 		else if (name == "trust")
 		{

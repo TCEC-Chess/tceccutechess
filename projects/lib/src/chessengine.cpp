@@ -85,7 +85,7 @@ ChessEngine::ChessEngine(QObject* parent)
 	  m_cuteseal(false)
 {
 	m_pingTimer->setSingleShot(true);
-	m_pingTimer->setInterval(240000);
+	m_pingTimer->setInterval(EngineConfiguration::DefaultTimeout * 1000);
 	connect(m_pingTimer, SIGNAL(timeout()), this, SLOT(onPingTimeout()));
 
 	m_quitTimer->setSingleShot(true);
@@ -93,11 +93,11 @@ ChessEngine::ChessEngine(QObject* parent)
 	connect(m_quitTimer, SIGNAL(timeout()), this, SLOT(onQuitTimeout()));
 
 	m_idleTimer->setSingleShot(true);
-	m_idleTimer->setInterval(240000);
+	m_idleTimer->setInterval(EngineConfiguration::DefaultTimeout * 1000);
 	connect(m_idleTimer, SIGNAL(timeout()), this, SLOT(onIdleTimeout()));
 
 	m_protocolStartTimer->setSingleShot(true);
-	m_protocolStartTimer->setInterval(240000);
+	m_protocolStartTimer->setInterval(EngineConfiguration::DefaultTimeout * 1000);
 	connect(m_protocolStartTimer, SIGNAL(timeout()),
 		this, SLOT(onProtocolStartTimeout()));
 }
@@ -152,6 +152,11 @@ void ChessEngine::applyConfiguration(const EngineConfiguration& configuration)
 		setRating(configuration.rating());
 
 	m_cuteseal = configuration.isCuteseal();
+
+	const int timeout = configuration.timeout() * 1000;
+	m_pingTimer->setInterval(timeout);
+	m_idleTimer->setInterval(timeout);
+	m_protocolStartTimer->setInterval(timeout);
 }
 
 void ChessEngine::addOption(EngineOption* option)

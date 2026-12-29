@@ -185,6 +185,9 @@ Engine options:
 			Setting this option does not prevent engines from being
 			restarted between rounds in a tournament featuring more
 			than two engines.
+  timeout=N		Give the engine N seconds (default: 240) to start, to
+			answer a ping and to stop thinking when it's told to.
+			It doesn't change the time control.
   trust			Trust result claims from the engine without validation.
 			By default all claims are validated.
   proto=PROTOCOL	Set the chess protocol to PROTOCOL, which can be one of:
