@@ -298,6 +298,8 @@ ChessGame::ChessGame(Chess::Board* board, PgnGame* pgn, QObject* parent)
 	  m_boardShouldBeFlipped(false),
 	  m_pgn(pgn),
 	  m_rmobAccrual(0),
+	  m_rmobScore(0),
+	  m_rmobScoreKnown(false),
 	  m_rmobWarned(false),
 	  m_rmobMoveDelay(0),
 	  m_turnTimer(new QTimer(this))
@@ -426,7 +428,7 @@ void ChessGame::stop(bool emitMoveChanged)
 	m_pgn->setResult(m_result);
 	m_pgn->setResultDescription(m_result.description());
 	m_pgn->setTag("TerminationDetails", m_result.shortDescription());
-	setRmobScoreTag();
+	setRmobScore();
 
 	if (emitMoveChanged && plies > 1)
 	{
@@ -1190,9 +1192,16 @@ Chess::Result ChessGame::rmobResult()
 			     "Reset mobility " + RmobTablebase::scoreString(score));
 }
 
-void ChessGame::setRmobScoreTag()
+bool ChessGame::rmobScore(int* score) const
 {
-	if (!m_board->isRmobEnabled()
+	if (m_rmobScoreKnown)
+		*score = m_rmobScore;
+	return m_rmobScoreKnown;
+}
+
+void ChessGame::setRmobScore()
+{
+	if (!m_board->hasRmobScores()
 	||  m_result.type() == Chess::Result::NoResult
 	||  m_result.type() == Chess::Result::ResultError)
 		return;
@@ -1212,13 +1221,19 @@ void ChessGame::setRmobScoreTag()
 		if (m_board->sideToMove() == Chess::Side::White)
 			score = -score;
 	}
-	else if (m_result.type() != Chess::Result::Draw)
+	else if (m_board->isRmobEnabled() && m_result.type() != Chess::Result::Draw)
 	{
 		// Stopped before the end: use the score with best play if it's known
 		int best = 0;
 		if (probeRmob(&best))
 			score = best;
 	}
+
+	m_rmobScore = score;
+	m_rmobScoreKnown = true;
+
+	if (!m_board->isRmobEnabled())
+		return;
 
 	m_pgn->setTag("RmobScore", RmobTablebase::scoreString(score));
 
