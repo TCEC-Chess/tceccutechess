@@ -40,8 +40,23 @@ seconds:
 See `cutechess-cli -help` for descriptions of the supported options or manuals
 for full documentation.
 
-Reset mobility games, played to their end with the reset mobility tablebases, are
-described in [docs/rmob.md](docs/rmob.md).
+### Reset mobility games
+
+With `-rmob`, games are played for reset mobility, to their end in the reset
+mobility tablebases:
+
+    $ cutechess-cli -engine cmd=engine1 -engine cmd=engine2 -each proto=uci tc=60+1 option.RmobPath=/tb/rmob:/tb/dto:/tb/xtra -rmob -rmobpath /tb/rmob:/tb/dto:/tb/xtra
+
+UCI engines are told what they play for at the end of each `go` command:
+
+| Game | Command |
+|---|---|
+| without `-rmob`: normal chess | `go wtime 60000 btime 60000` |
+| with `-rmob` | `go wtime 60000 btime 60000 rmob` |
+| with `-rmob`, and a komi in the opening | `go wtime 60000 btime 60000 komi 3.75` |
+
+The engines need a version which knows `rmob` and `komi`, like [mobFish](https://github.com/windfishballad/Stockfish/tree/rMob)
+and [lc0](https://github.com/windfishballad/lc0/tree/rMob-bt6). Everything else is in [docs/rmob.md](docs/rmob.md).
 
 Translation
 -----------
