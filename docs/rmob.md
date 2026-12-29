@@ -249,6 +249,19 @@ In the comments of the moves, `acc=` and `rmob=` are written **in every game of 
 - `rtb=` is the number of reset mobility tablebase hits of the engine, or `null` if it doesn't report them.
 - `R50=` stays at 50 in rMob tablebase positions, as the fifty-move rule is ignored.
 
+## Tournament files
+
+With `-tournamentfile`, the reset mobility of the games is also in the JSON files, **in every tournament of normal chess or Chess960, with or without `-rmob`**:
+
+| File | Field | Value |
+|---|---|---|
+| schedule | `RMobilityResult` | as `RmobScore`, with a capital: `G2.5` or `-G2.5` |
+| crosstable | `RMobilityScore` | the sum of the points of the engine |
+
+- **Without `-rmob`**, a draw always has the accrual, never the score of the tablebases.
+- **Points of a game:** ½ + ½ × 4^−G for the side which has the better reset mobility, ½ − ½ × 4^−G for the other one. A win is 1 and 0, `G0.5` is 0.75 and 0.25, `G1.0` is 0.625 and 0.375.
+- `RMobilityScore` is left out if a finished game has no `RMobilityResult`, for instance when the tournament was started with an older version.
+
 ## Engines
 
 Cute Chess tells UCI engines what they play for at the end of **each** `go` command:

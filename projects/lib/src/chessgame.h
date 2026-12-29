@@ -89,6 +89,15 @@ class LIB_EXPORT ChessGame : public QObject
 		void setRmobKomi(int komi);
 		/*! Returns the komi in quarters of G, or 0 if there's none. */
 		int rmobKomi() const;
+		/*!
+		 * Writes the reset mobility of the finished game to \a score,
+		 * from White's point of view, also when it wasn't played for it.
+		 *
+		 * Returns false if there's none: the game was interrupted, or
+		 * the variant doesn't support it.
+		 * \sa RmobTablebase
+		 */
+		bool rmobScore(int* score) const;
 		void setStartDelay(int time);
 		void setBookOwnership(bool enabled);
 		void setLiveOutput(const QString &livePgnOut, PgnGame::PgnMode livePgnOutMode,
@@ -151,7 +160,7 @@ class LIB_EXPORT ChessGame : public QObject
 		bool probeRmob(int* score) const;
 		QString rmobStatusString();
 		Chess::Result rmobResult();
-		void setRmobScoreTag();
+		void setRmobScore();
 
 		QString evalString(const MoveEvaluation& eval, const Chess::Move& move);
 		QString statusString(const Chess::Move& move, bool doMove);
@@ -180,6 +189,8 @@ class LIB_EXPORT ChessGame : public QObject
 		// Best reset mobility since the last capture or pawn move, from
 		// White's point of view
 		int m_rmobAccrual;
+		int m_rmobScore;
+		bool m_rmobScoreKnown;
 		bool m_rmobWarned;
 		int m_rmobMoveDelay;
 		QTimer* m_turnTimer;
