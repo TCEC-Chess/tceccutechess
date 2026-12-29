@@ -42,21 +42,25 @@ for full documentation.
 
 ### Reset mobility games
 
-With `-rmob`, games are played for reset mobility, to their end in the reset
-mobility tablebases:
+In a reset mobility game, a side which can't mate still tries to leave its
+opponent with as few legal moves as possible. There are three kinds of games:
 
-    $ cutechess-cli -engine cmd=engine1 -engine cmd=engine2 -each proto=uci tc=60+1 option.RmobPath=/tb/rmob:/tb/dto:/tb/xtra -rmob -rmobpath /tb/rmob:/tb/dto:/tb/xtra
+| | You give | Engines are told |
+|---|---|---|
+| Normal chess | nothing | `go ...` |
+| Reset mobility | `-rmob -rmobpath PATHS` | `go ... rmob` |
+| With a komi | the same, and a tag like `[Komi "3.75"]` in the PGN openings | `go ... komi 3.75` |
 
-UCI engines are told what they play for at the end of each `go` command:
+For example, where the engines and Cute Chess each need the tablebases:
 
-| Game | Command |
-|---|---|
-| without `-rmob`: normal chess | `go wtime 60000 btime 60000` |
-| with `-rmob` | `go wtime 60000 btime 60000 rmob` |
-| with `-rmob`, and a komi in the opening | `go wtime 60000 btime 60000 komi 3.75` |
+    $ TB=/tb/rmob:/tb/dto:/tb/xtra
+    $ cutechess-cli -engine name=A cmd=engine1 -engine name=B cmd=engine2 -each proto=uci tc=60+1 option.RmobPath=$TB -rmob -rmobpath $TB -pgnout games.pgn
 
-The engines need a version which knows `rmob` and `komi`, like [mobFish](https://github.com/windfishballad/Stockfish/tree/rMob)
-and [lc0](https://github.com/windfishballad/lc0/tree/rMob-bt6). Everything else is in [docs/rmob.md](docs/rmob.md).
+The score of each game is in the `RmobScore` tag of the PGN file. The engines
+need a version which knows `rmob` and `komi`, like
+[mobFish](https://github.com/windfishballad/Stockfish/tree/rMob) and
+[lc0](https://github.com/windfishballad/lc0/tree/rMob-bt6).
+**The full guide is in [docs/rmob.md](docs/rmob.md).**
 
 Translation
 -----------
