@@ -149,6 +149,7 @@ class LIB_EXPORT ChessGame : public QObject
 
 		void updateRmobAccrual();
 		bool probeRmob(int* score) const;
+		QString rmobStatusString();
 		Chess::Result rmobResult();
 		void setRmobScoreTag();
 
