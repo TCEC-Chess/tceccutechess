@@ -188,10 +188,19 @@ In the comments of the moves:
 
 ## Engines
 
+- **Cute Chess tells UCI engines what they play for** at the end of each `go` command:
+
+  | Game | Command |
+  |---|---|
+  | without `-rmob` | `go wtime 60000 btime 60000` |
+  | with `-rmob` | `go wtime 60000 btime 60000 rmob` |
+  | with `-rmob` and a komi | `go wtime 60000 btime 60000 komi 3.75` |
+
+  `komi` replaces `rmob`, they are never sent together. With a plain `go`, engines which know reset mobility play normal chess, even if their tablebases are loaded: all the draws are equal.
+- **Use versions of the engines which know these words.** Older versions of [mobFish](https://github.com/windfishballad/Stockfish/tree/rMob) and [lc0](https://github.com/windfishballad/lc0/tree/rMob-bt6) ignore `rmob`, and play for reset mobility whenever their tablebases are loaded, in any game. Other engines should ignore them, as the UCI protocol asks for unknown tokens. Xboard engines don't receive them.
 - **The tablebases of the engines are set separately,** with their own option: `RmobPath` in the example above. `-rmobpath` is only for Cute Chess.
 - Engines don't need to know reset mobility to play. But an engine which doesn't has no reason to look for a better one in a drawn position.
 - The accrual is not sent to the engines. They can find it from the moves of the game, which they receive as usual.
-- **The komi is sent to UCI engines at the end of each `go` command:** `go wtime 60000 btime 60000 winc 1000 binc 1000 komi 3.75`. Nothing is added if there is no komi. Engines which don't know it should ignore it, as the UCI protocol asks for unknown tokens. Xboard engines don't receive it.
 - UCI engines report their tablebase hits with `rmobtbhits` in the `info` lines, like `tbhits` for Syzygy.
 
 ## Limits

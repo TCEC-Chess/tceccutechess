@@ -301,9 +301,15 @@ void UciEngine::startThinking()
 	if (myTc->nodeLimit() > 0)
 		command += QString(" nodes %1").arg(myTc->nodeLimit());
 
-	// Reset mobility komi. Other engines ignore it, like any unknown token
-	if (board()->isRmobEnabled() && board()->rmobKomi() != 0)
-		command += QString(" komi %1").arg(board()->rmobKomi() / 4.0);
+	// What reset mobility games are played for. Otherwise it is normal chess.
+	// Other engines ignore it, like any unknown token
+	if (board()->isRmobEnabled())
+	{
+		if (board()->rmobKomi() != 0)
+			command += QString(" komi %1").arg(board()->rmobKomi() / 4.0);
+		else
+			command += " rmob";
+	}
 
 	write(command);
 }

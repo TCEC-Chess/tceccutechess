@@ -96,7 +96,9 @@ Options:
 			-g12.5, or g0.0 for a mate. With '-tb', only wins and
 			losses are adjudicated, not draws.
 			The openings of a PGN file can have a komi, with a tag
-			like [Komi "3.75"]. See docs/rmob.md.
+			like [Komi "3.75"]. UCI engines are told what they play
+			for by 'rmob', or 'komi 3.75', at the end of each 'go'
+			command. See docs/rmob.md.
   -rmobpath PATHS	Colon-delimited list of paths to the reset mobility
 			tablebases (.rmob, .dto and .xtra files).
   -rmobdelay N		Wait N seconds after each move in the positions where
