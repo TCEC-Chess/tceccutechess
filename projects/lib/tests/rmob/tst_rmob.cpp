@@ -58,6 +58,14 @@ void tst_Rmob::scores()
 	int result = 0;
 	QCOMPARE(board.probeRmob(accrual, &result), found);
 	QCOMPARE(result, score);
+
+	// The same score in a game which isn't played for reset mobility,
+	// where the rules don't change
+	board.setRmobEnabled(false);
+	QCOMPARE(board.isRmobPosition(), false);
+	result = 0;
+	QCOMPARE(board.probeRmob(accrual, &result), found);
+	QCOMPARE(result, score);
 }
 
 void tst_Rmob::unknownFolder()

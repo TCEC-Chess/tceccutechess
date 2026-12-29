@@ -218,6 +218,14 @@ class LIB_EXPORT Board
 		 */
 		virtual int reversibleMoveCount() const;
 		/*!
+		 * Returns true if reset mobility can be counted in this variant:
+		 * "standard" and "fischerandom". It is in all their games, also
+		 * the ones which are not played for it.
+		 *
+		 * The default implementation always returns false.
+		 */
+		virtual bool hasRmobScores() const;
+		/*!
 		 * Sets whether the game is played for reset mobility, which is
 		 * disabled by default. The tablebases must be loaded, and only
 		 * the "standard" and "fischerandom" variants support it.

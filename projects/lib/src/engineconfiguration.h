@@ -232,6 +232,19 @@ class LIB_EXPORT EngineConfiguration
 		void setClaimsValidated(bool validate);
 		void setResumeScore(const int score);
 
+		/*! The default timeout in seconds. */
+		static const int DefaultTimeout = 240;
+		/*!
+		 * Returns how many seconds the engine has to start its protocol,
+		 * to answer a ping, and to stop thinking when it's told to.
+		 * After that it loses the game, or can't start.
+		 *
+		 * The default value is \a DefaultTimeout.
+		 */
+		int timeout() const;
+		/*! Sets the timeout to \a seconds, from 1 to 86400 (a day). */
+		void setTimeout(int seconds);
+
 		void setCuteseal(bool cuteseal);
 		bool isCuteseal() const;
 
@@ -261,6 +274,7 @@ class LIB_EXPORT EngineConfiguration
 		int m_rating;
 		int m_strikes;
 		int m_restart_score;
+		int m_timeout;
 		bool m_cuteseal;
 };
 

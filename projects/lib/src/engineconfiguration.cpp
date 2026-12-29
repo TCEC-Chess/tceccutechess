@@ -30,6 +30,7 @@ EngineConfiguration::EngineConfiguration()
 	  m_restartMode(RestartAuto),
 	  m_rating(0),
 	  m_restart_score(0),
+	  m_timeout(DefaultTimeout),
 	  m_strikes(0),
 	  m_cuteseal(false)
 {
@@ -48,6 +49,7 @@ EngineConfiguration::EngineConfiguration(const QString& name,
 	  m_restartMode(RestartAuto),
 	  m_rating(0),
 	  m_restart_score(0),
+	  m_timeout(DefaultTimeout),
 	  m_strikes(0),
 	  m_cuteseal(false)
 {
@@ -61,6 +63,7 @@ EngineConfiguration::EngineConfiguration(const QVariant& variant)
 	  m_restartMode(RestartAuto),
 	  m_rating(0),
 	  m_restart_score(0),
+	  m_timeout(DefaultTimeout),
 	  m_strikes(0),
 	  m_cuteseal(false)
 {
@@ -113,6 +116,9 @@ EngineConfiguration::EngineConfiguration(const QVariant& variant)
 
 	if (map.contains("strikes"))
 		setStrikes(map["strikes"].toInt());
+
+	if (map.contains("timeout"))
+		setTimeout(map["timeout"].toInt());
 }
 
 EngineConfiguration::EngineConfiguration(const EngineConfiguration& other)
@@ -130,6 +136,7 @@ EngineConfiguration::EngineConfiguration(const EngineConfiguration& other)
 	  m_restartMode(other.m_restartMode),
 	  m_rating(other.m_rating),
 	  m_restart_score(other.m_restart_score),
+	  m_timeout(other.m_timeout),
 	  m_strikes(other.m_strikes),
 	  m_cuteseal(other.m_cuteseal)
 {
@@ -161,6 +168,7 @@ EngineConfiguration& EngineConfiguration::operator=(EngineConfiguration&& other)
 	m_rating = other.m_rating;
 	m_strikes = other.m_strikes;
 	m_restart_score = other.m_restart_score;
+	m_timeout = other.m_timeout;
 	m_cuteseal = other.m_cuteseal;
 	// other's destructor will cause a mess if its m_options isn't cleared
 	other.m_options.clear();
@@ -215,6 +223,9 @@ QVariant EngineConfiguration::toVariant() const
 	if (m_strikes > 0)
 		map.insert("strikes", m_strikes);
 
+	if (m_timeout != DefaultTimeout)
+		map.insert("timeout", m_timeout);
+
 	if (m_cuteseal)
 		map.insert("cuteseal", true);
 
@@ -259,6 +270,22 @@ void EngineConfiguration::setStrikes(const int strikes)
 void EngineConfiguration::setResumeScore(const int score)
 {
    m_restart_score = score > 0 ? score : 0;
+}
+
+int EngineConfiguration::timeout() const
+{
+	return m_timeout;
+}
+
+void EngineConfiguration::setTimeout(int seconds)
+{
+	if (seconds < 1 || seconds > 86400)
+	{
+		qWarning("Invalid timeout for engine %s: %d",
+			 qUtf8Printable(m_name), seconds);
+		return;
+	}
+	m_timeout = seconds;
 }
 
 QString EngineConfiguration::name() const
@@ -455,6 +482,7 @@ EngineConfiguration& EngineConfiguration::operator=(const EngineConfiguration& o
 		m_rating = other.m_rating;
 		m_strikes = other.m_strikes;
 		m_restart_score = other.m_restart_score;
+	m_timeout = other.m_timeout;
 		m_cuteseal = other.m_cuteseal;
 
 		qDeleteAll(m_options);
@@ -490,6 +518,7 @@ bool EngineConfiguration::operator==(const EngineConfiguration& other) const
 		|| m_restartMode != other.m_restartMode
 		|| m_rating != other.m_rating
 		|| m_strikes != other.m_strikes
+		|| m_timeout != other.m_timeout
 		|| m_name != other.m_name
 		|| m_command != other.m_command
 		|| m_workingDirectory != other.m_workingDirectory

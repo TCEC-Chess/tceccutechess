@@ -918,6 +918,11 @@ int Board::rmobKomi() const
 	return m_rmobKomi;
 }
 
+bool Board::hasRmobScores() const
+{
+	return false;
+}
+
 bool Board::isRmobPosition() const
 {
 	return false;

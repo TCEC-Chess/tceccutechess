@@ -275,7 +275,8 @@ QString ChessGame::statusString(const Chess::Move& move, bool doMove)
 		str += QString::number(v);
 	}
 
-	if (m_board->isRmobEnabled())
+	// Reset mobility, also when the game isn't played for it
+	if (m_board->hasRmobScores())
 		str += rmobStatusString();
 
 	if (doMove)
@@ -1113,7 +1114,7 @@ int ChessGame::rmobKomi() const
 
 void ChessGame::updateRmobAccrual()
 {
-	if (!m_board->isRmobEnabled())
+	if (!m_board->hasRmobScores())
 		return;
 
 	if (m_board->reversibleMoveCount() == 0)
@@ -1154,7 +1155,7 @@ QString ChessGame::rmobStatusString()
 		best = accrual;
 		bestKnown = true;
 	}
-	else if (m_board->isRmobPosition())
+	else
 		bestKnown = probeRmob(&best);
 
 	m_rmobAccrual = previousAccrual;

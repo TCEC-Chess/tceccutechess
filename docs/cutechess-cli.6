@@ -217,6 +217,13 @@ and the winner is written to the KomiResult PGN tag.
 .It Fl rmobpath Ar paths
 Colon-delimited list of paths to the reset mobility tablebases of Cute Chess.
 Not needed for the ones of up to 3 pieces, which are built in.
+Without
+.Fl rmob ,
+they are only used to write the score with best play
+.Pq Cm rmob=
+in the comments of the moves. The accrual
+.Pq Cm acc=
+is always written.
 .It Fl rmobdelay Ar n
 Wait
 .Ar n
@@ -420,6 +427,12 @@ means the engine is always restarted between games and
 means the engine is never restarted between games.
 Setting this option does not prevent engines from being restarted between
 rounds in a tournament featuring more than two engines.
+.It Ic timeout Ns = Ns Ar n
+Give the engine
+.Ar n
+seconds (default: 240) to start, to answer a ping and to stop thinking when
+it's told to.
+It doesn't change the time control.
 .It Ic trust
 Trust result claims from the engine without validation.
 By default all claims are validated.

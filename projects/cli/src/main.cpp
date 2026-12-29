@@ -262,6 +262,18 @@ bool parseEngine(const QStringList& args, EngineData& data, QVariantMap stMap, Q
 
 			data.config.setRestartMode(mode);
 		}
+		// Seconds the engine has to start and to answer
+		else if (name == "timeout")
+		{
+			bool ok = false;
+			const int timeout = val.toInt(&ok);
+			if (!ok || timeout < 1 || timeout > 86400)
+			{
+				qWarning() << "Invalid timeout:" << val;
+				return false;
+			}
+			data.config.setTimeout(timeout);
+		}
 		// Trust all result claims coming from the engine?
 		else if (name == "trust")
 		{
@@ -1135,6 +1147,17 @@ EngineMatch* parseMatch(const QStringList& args, CuteChessCoreApplication& app)
 			delete tournament;
 			return nullptr;
 		}
+	}
+
+	// Without -rmob, they are only used to write the scores in the PGN
+	else if (tMap.contains("rMobPath"))
+	{
+		const QString path = tMap.value("rMobPath").toString();
+		if (RmobTablebase::initialize(path))
+			qInfo("Reset mobility tablebases: up to %d pieces",
+			      RmobTablebase::cardinality());
+		else
+			qWarning("Could not load reset mobility tablebases from rMobPath \"%s\"", qUtf8Printable(path));
 	}
 
 	if (tMap.contains("eloKfactor"))
