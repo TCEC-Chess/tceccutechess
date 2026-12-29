@@ -241,8 +241,11 @@ A game with a komi has two more tags. `Komi` can be read again as an opening, an
 [KomiResult "1-0"]
 ```
 
-In the comments of the moves:
+In the comments of the moves, the scores are after the move, from White's point of view and written as in `RmobScore`:
 
+- `acc=` is the accrual, including what the side to play next concedes. It is `0` if there is none.
+- `rmob=` is the score with best play from the tablebases, taking the accrual into account. It is left out if the position isn't in the tablebases. The game ends when it is equal to the accrual.
+- After a checkmate or a stalemate, both are its score.
 - `rtb=` is the number of reset mobility tablebase hits of the engine, or `null` if it doesn't report them.
 - `R50=` stays at 50 in rMob tablebase positions, as the fifty-move rule is ignored.
 

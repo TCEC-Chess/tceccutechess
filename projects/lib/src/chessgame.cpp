@@ -275,6 +275,9 @@ QString ChessGame::statusString(const Chess::Move& move, bool doMove)
 		str += QString::number(v);
 	}
 
+	if (m_board->isRmobEnabled())
+		str += rmobStatusString();
+
 	if (doMove)
 		m_board->undoMove();
 
@@ -1129,6 +1132,38 @@ bool ChessGame::probeRmob(int* score) const
 
 	*score *= sign;
 	return true;
+}
+
+QString ChessGame::rmobStatusString()
+{
+	// The move is only played on the board for now, not counted in the game
+	const int previousAccrual = m_rmobAccrual;
+	updateRmobAccrual();
+
+	int accrual = m_rmobAccrual;
+	int best = 0;
+	bool bestKnown = false;
+
+	if (m_board->legalMoves().isEmpty())
+	{
+		// Checkmate or stalemate
+		accrual = m_board->result().winner().isNull() ? RmobTablebase::StalemateScore
+							      : RmobTablebase::MateScore;
+		if (m_board->sideToMove() == Chess::Side::White)
+			accrual = -accrual;
+		best = accrual;
+		bestKnown = true;
+	}
+	else if (m_board->isRmobPosition())
+		bestKnown = probeRmob(&best);
+
+	m_rmobAccrual = previousAccrual;
+
+	// Accrual 'acc' and score with best play 'rmob', from White's point of view
+	QString str(", acc=" + RmobTablebase::scoreString(accrual));
+	if (bestKnown)
+		str += ", rmob=" + RmobTablebase::scoreString(best);
+	return str;
 }
 
 Chess::Result ChessGame::rmobResult()
