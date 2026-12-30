@@ -302,6 +302,7 @@ ChessGame::ChessGame(Chess::Board* board, PgnGame* pgn, QObject* parent)
 	  m_rmobScoreKnown(false),
 	  m_rmobWarned(false),
 	  m_rmobMoveDelay(0),
+	  m_rmobAdjudicate(false),
 	  m_turnTimer(new QTimer(this))
 {
 	Q_ASSERT(pgn != nullptr);
@@ -752,12 +753,13 @@ void ChessGame::setAdjudicator(const GameAdjudicator& adjudicator)
 	m_adjudicator = adjudicator;
 }
 
-void ChessGame::setRmob(bool enabled, int moveDelay)
+void ChessGame::setRmob(bool enabled, int moveDelay, bool adjudicate)
 {
 	Q_ASSERT(!m_gameInProgress);
 	Q_ASSERT(moveDelay >= 0);
 	m_board->setRmobEnabled(enabled);
 	m_rmobMoveDelay = moveDelay;
+	m_rmobAdjudicate = adjudicate;
 }
 
 void ChessGame::generateOpening()
@@ -1077,7 +1079,8 @@ void ChessGame::startGame()
 	m_result = rmobResult();
 	if (!m_result.isNone())
 	{
-		qWarning("The opening has already reached its best reset mobility");
+		qWarning(m_rmobAdjudicate ? "The opening is already in the reset mobility tablebases"
+					  : "The opening has already reached its best reset mobility");
 		stop();
 		updateLiveFiles();
 		return;
@@ -1130,7 +1133,10 @@ void ChessGame::updateRmobAccrual()
 bool ChessGame::probeRmob(int* score) const
 {
 	const int sign = m_board->sideToMove() == Chess::Side::White ? 1 : -1;
-	if (!m_board->probeRmob(sign * m_rmobAccrual, score))
+	// Right after a capture or a pawn move the tables count the mobility of the
+	// position themselves, and the .rmob files are enough
+	const int accrual = m_board->reversibleMoveCount() == 0 ? 0 : sign * m_rmobAccrual;
+	if (!m_board->probeRmob(accrual, score))
 		return false;
 
 	*score *= sign;
@@ -1184,9 +1190,19 @@ Chess::Result ChessGame::rmobResult()
 		return Chess::Result();
 	}
 
-	// Go on until the best score is on the board
 	if (score != m_rmobAccrual)
-		return Chess::Result();
+	{
+		// Go on until the best score is on the board
+		if (!m_rmobAdjudicate)
+			return Chess::Result();
+
+		// The score with best play is the result, also if it is a mate
+		Chess::Side winner(Chess::Side::NoSide);
+		if (qAbs(score) == RmobTablebase::MateScore)
+			winner = score > 0 ? Chess::Side::White : Chess::Side::Black;
+		return Chess::Result(Chess::Result::Adjudication, winner,
+				     "Reset mobility tablebases " + RmobTablebase::scoreString(score));
+	}
 
 	return Chess::Result(Chess::Result::Draw, Chess::Side::NoSide,
 			     "Reset mobility " + RmobTablebase::scoreString(score));
