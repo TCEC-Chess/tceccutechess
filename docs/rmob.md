@@ -21,7 +21,7 @@ Cute Chess can play such games, tell the engines about it, stop when nothing bet
 
 ## Quick start
 
-You need engines which know reset mobility: [mobFish](https://github.com/windfishballad/Stockfish/tree/rMob) or [lc0](https://github.com/windfishballad/lc0/tree/rMob-bt6).
+You need engines which know reset mobility: [mobFish](https://github.com/windfishballad/Stockfish/tree/rMob) or [mobLa](https://github.com/windfishballad/lc0/tree/mobLa).
 
 **The tablebases of up to 3 pieces are built into Cute Chess**, so nothing has to be installed. The larger ones are recommended, as games can then be stopped earlier, at their best reset mobility. They are `.rmob`, `.dto` and `.xtra` files, made by [rmobTB](https://github.com/windfishballad/rmobTB).
 
@@ -279,7 +279,7 @@ Cute Chess tells UCI engines what they play for at the end of **each** `go` comm
 
 ### Which engines can play
 
-- **Recent mobFish and lc0,** see [Quick start](#quick-start).
+- **Recent mobFish and mobLa,** see [Quick start](#quick-start).
 - **Their older versions ignore `rmob` and `komi`.** They play for reset mobility whenever their tablebases are loaded, in normal games too.
 - **Other UCI engines** can play, and should ignore the unknown words, as the UCI protocol asks. But they have no reason to look for a better score in a drawn position.
 - **Xboard engines** can play too, but are not told anything.
