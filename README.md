@@ -59,7 +59,7 @@ larger ones, which the engines and Cute Chess each read:
 
 The score of each game is in the `RmobScore` tag of the PGN file. The engines
 need a version which knows `rmob` and `komi`, like
-[mobFish](https://github.com/windfishballad/Stockfish/tree/rMob) and
+[mobFish](https://github.com/windfishballad/Stockfish/tree/mobFish) and
 [mobLa](https://github.com/windfishballad/lc0/tree/mobLa).
 **The full guide is in [docs/rmob.md](docs/rmob.md).**
 
