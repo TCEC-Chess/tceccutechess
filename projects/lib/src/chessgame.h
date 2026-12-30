@@ -73,12 +73,14 @@ class LIB_EXPORT ChessGame : public QObject
 		/*!
 		 * Sets whether the game is played for reset mobility. In
 		 * tablebase positions, waits \a moveDelay milliseconds after
-		 * each move so that the spectators can follow.
+		 * each move so that the spectators can follow. With
+		 * \a adjudicate, the game ends in the first of them, with its
+		 * score with best play.
 		 *
 		 * Must be called before the opening is set.
 		 * \sa RmobTablebase
 		 */
-		void setRmob(bool enabled, int moveDelay = 0);
+		void setRmob(bool enabled, int moveDelay = 0, bool adjudicate = false);
 		/*!
 		 * Sets the komi of a reset mobility game in quarters of G. It's
 		 * ignored if setRmob() has not enabled reset mobility before.
@@ -193,6 +195,7 @@ class LIB_EXPORT ChessGame : public QObject
 		bool m_rmobScoreKnown;
 		bool m_rmobWarned;
 		int m_rmobMoveDelay;
+		bool m_rmobAdjudicate;
 		QTimer* m_turnTimer;
 
 		// live output support

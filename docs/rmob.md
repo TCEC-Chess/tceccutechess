@@ -66,9 +66,10 @@ Leave `-rmob` out. The engines then play normal chess, even if `option.RmobPath`
 |---|---|
 | `-rmob` | Plays reset mobility games. |
 | `-rmobpath PATHS` | Folders of the tablebases, separated by `:`. Without it, Cute Chess only has the built-in ones, up to 3 pieces. Without `-rmob`, they are only used to write `rmob=` in the comments of the moves. |
+| `-rmobadjudicate` | Ends the game as soon as a position is in the rMob tablebases, with their score with best play. For testing: the games are shorter. Without it, the game goes on until this score is on the board. |
 | `-rmobdelay N` | Waits N seconds after each move in rMob tablebase positions, so that spectators can follow engines which move at once. Decimals are allowed. The clocks don't run meanwhile. |
 
-With `-tournamentfile`, these three settings are saved in the file and used again by `-resume`.
+With `-tournamentfile`, these four settings are saved in the file and used again by `-resume`.
 
 ## Graphical interface
 
@@ -173,6 +174,8 @@ In an rMob tablebase position, Cute Chess probes the rMob tablebases after each 
 - **It is equal to the accrual:** the objective is reached and nobody can do better. The game is stopped, as it would be by a mate or a stalemate.
 
 **Example.** White can force `g5.5` at best. The game goes on until White leaves Black with 5 legal moves and not in check. It then stops with the result `1/2-1/2` and the comment `Reset mobility g5.5`.
+
+With `-rmobadjudicate` nothing more is played: the first position in the rMob tablebases ends the game, with the score with best play (`RmobScore`), and the result `1-0` or `0-1` if it is a mate. The comment is `Reset mobility tablebases g5.5`.
 
 If a side plays badly, the best score changes, and the game is stopped when the new one is reached. When a forced mate is available, the game goes on until the mate.
 

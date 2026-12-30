@@ -395,6 +395,7 @@ EngineMatch* parseMatch(const QStringList& args, CuteChessCoreApplication& app)
 	parser.addOption("-rmob", QVariant::Bool, 0, 0);
 	parser.addOption("-rmobpath", QVariant::String, 1, 1);
 	parser.addOption("-rmobdelay", QVariant::Double, 1, 1);
+	parser.addOption("-rmobadjudicate", QVariant::Bool, 0, 0);
 	parser.addOption("-event", QVariant::String, 1, 1);
 	parser.addOption("-games", QVariant::Int, 1, 1);
 	parser.addOption("-rounds", QVariant::Int, 1, 1);
@@ -845,6 +846,9 @@ EngineMatch* parseMatch(const QStringList& args, CuteChessCoreApplication& app)
 			// Reset mobility tablebases
 			else if (name == "-rmobpath")
 				tMap.insert("rMobPath", value.toString());
+			// Stop as soon as the tablebases know the score
+			else if (name == "-rmobadjudicate")
+				tMap.insert("rMobAdjudicate", value.toBool());
 			// Seconds between two moves in tablebase positions
 			else if (name == "-rmobdelay")
 			{
@@ -1133,7 +1137,8 @@ EngineMatch* parseMatch(const QStringList& args, CuteChessCoreApplication& app)
 		if (RmobTablebase::initialize(path))
 		{
 			const double delay = qBound(0.0, tMap.value("rMobDelay").toDouble(), 86400.0);
-			tournament->setRmob(true, qRound(delay * 1000));
+			tournament->setRmob(true, qRound(delay * 1000),
+					    tMap.value("rMobAdjudicate").toBool());
 			qInfo("Reset mobility tablebases: up to %d pieces",
 			      RmobTablebase::cardinality());
 		}

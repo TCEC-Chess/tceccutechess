@@ -109,6 +109,9 @@ Options:
 			built in. Without '-rmob', they are only used to write
 			the score with best play ('rmob=') in the comments of
 			the moves. The accrual ('acc=') is always written.
+  -rmobadjudicate	End the game as soon as a position is in the reset
+			mobility tablebases, with their score with best play,
+			instead of playing until this score is reached.
   -rmobdelay N		Wait N seconds after each move in the positions which are
 			in the reset mobility tablebases, for the spectators.
   -tournament TYPE	Set the tournament type to TYPE, which can be one of:
