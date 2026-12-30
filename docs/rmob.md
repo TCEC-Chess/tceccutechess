@@ -21,7 +21,7 @@ Cute Chess can play such games, tell the engines about it, stop when nothing bet
 
 ## Quick start
 
-You need engines which know reset mobility: [mobFish](https://github.com/windfishballad/Stockfish/tree/mobFish) or [mobLa](https://github.com/windfishballad/lc0/tree/mobLa).
+You need engines which know reset mobility: [mobFish](https://github.com/windfishballad/mobFish) or [mobLa](https://github.com/windfishballad/mobLa).
 
 **The tablebases of up to 3 pieces are built into Cute Chess**, so nothing has to be installed. The larger ones are recommended, as games can then be stopped earlier, at their best reset mobility. They are `.rmob`, `.dto` and `.xtra` files, made by [rmobTB](https://github.com/windfishballad/rmobTB).
 
