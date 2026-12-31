@@ -39,6 +39,8 @@ void tst_Rmob::scores_data() const
 		<< "3qk3/8/8/8/2K5/8/8/8 b - - 0 1" << 0 << true << 127;
 	QTest::newRow("stalemate on the board")
 		<< "k7/P7/K7/8/8/8/8/8 b - - 0 1" << 0 << true << -126;
+	QTest::newRow("nothing better than the accrual")
+		<< "8/8/8/4k3/8/8/8/4K1N1 w - - 10 1" << 125 << true << 125;
 	QTest::newRow("four pieces")
 		<< "8/8/1k6/8/8/8/8/2QQK3 w - - 0 1" << 0 << false << 0;
 }
@@ -58,6 +60,15 @@ void tst_Rmob::scores()
 	int result = 0;
 	QCOMPARE(board.probeRmob(accrual, &result), found);
 	QCOMPARE(result, score);
+
+	// The .dto files are not part of the program: the score is the same, and
+	// the distance is only known when the accrual is the score
+	int distance = 99;
+	result = 0;
+	QCOMPARE(board.probeRmob(accrual, &result, &distance), found);
+	QCOMPARE(result, score);
+	if (found)
+		QCOMPARE(distance, result == accrual && accrual != 0 ? 0 : -1);
 
 	// The same score in a game which isn't played for reset mobility,
 	// where the rules don't change

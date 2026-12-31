@@ -107,8 +107,10 @@ Options:
 			tablebases (.rmob, .dto and .xtra files) of Cute Chess.
 			Not needed for the ones of up to 3 pieces, which are
 			built in. Without '-rmob', they are only used to write
-			the score with best play ('rmob=') in the comments of
-			the moves. The accrual ('acc=') is always written.
+			the score with best play ('rmob=g3.0 in 5') in the
+			comments of the moves. The number of moves is left out
+			without the .dto files. The accrual ('acc=') is always
+			written.
   -rmobadjudicate	End the game as soon as a position is in the reset
 			mobility tablebases, with their score with best play,
 			instead of playing until this score is reached.

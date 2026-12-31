@@ -271,11 +271,14 @@ class LIB_EXPORT Board
 		 * or pawn move, the current position included.
 		 * Both are from the point of view of the side to move.
 		 *
+		 * If \a distance is not null, it is set to the number of moves
+		 * until this score is reached, or to -1 if it is not known.
+		 *
 		 * Returns false if the position is not in the tablebases.
 		 * The default implementation always returns false.
 		 * \sa RmobTablebase
 		 */
-		virtual bool probeRmob(int accrual, int* score) const;
+		virtual bool probeRmob(int accrual, int* score, int* distance = nullptr) const;
 		/*!
 		 * Returns the number of reserve pieces of type \a piece.
 		 *

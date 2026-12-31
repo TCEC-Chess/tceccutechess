@@ -50,7 +50,7 @@ class LIB_EXPORT StandardBoard : public WesternBoard
 		virtual bool isRmobEnabled() const;
 		virtual bool isRmobPosition() const;
 		virtual int concededRmob();
-		virtual bool probeRmob(int accrual, int* score) const;
+		virtual bool probeRmob(int accrual, int* score, int* distance = nullptr) const;
 };
 
 } // namespace Chess

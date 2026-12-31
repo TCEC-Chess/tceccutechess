@@ -104,7 +104,8 @@ bool RmobTablebase::probe(const Chess::Side& side,
 			  const Chess::Square& enpassantSq,
 			  const PieceList& pieces,
 			  int accrual,
-			  int* score)
+			  int* score,
+			  int* distance)
 {
 #ifdef USE_RMOB
 	RmobPosition pos = {};
@@ -147,6 +148,13 @@ bool RmobTablebase::probe(const Chess::Side& side,
 	if (enpassantSq.isValid())
 		pos.ep_square = enpassantSq.rank() * 8 + enpassantSq.file();
 
+	if (distance != nullptr)
+	{
+		if (rmob_probe_seasoned(&pos, accrual, score, distance) != 0)
+			return true;
+		// The score may be known without the distance
+		*distance = -1;
+	}
 	return rmob_probe_seasoned(&pos, accrual, score, nullptr) != 0;
 #else
 	Q_UNUSED(side);
@@ -154,6 +162,7 @@ bool RmobTablebase::probe(const Chess::Side& side,
 	Q_UNUSED(pieces);
 	Q_UNUSED(accrual);
 	Q_UNUSED(score);
+	Q_UNUSED(distance);
 	return false;
 #endif
 }

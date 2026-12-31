@@ -247,7 +247,7 @@ A game with a komi has two more tags. `Komi` can be read again as an opening, an
 In the comments of the moves, `acc=` and `rmob=` are written **in every game of normal chess or Chess960, with or without `-rmob`**. For `rmob=` in the games without `-rmob`, just give the tablebases with `-rmobpath`. The scores are after the move, from White's point of view and written as in `RmobScore`:
 
 - `acc=` is the accrual, including what the side to play next concedes. It is `0` if there is none.
-- `rmob=` is the score with best play from the tablebases, taking the accrual into account. It is left out if the position isn't in the tablebases. With `-rmob`, the game ends when it is equal to the accrual. Without it, the fifty-move rule still applies to the game but not to this score.
+- `rmob=` is the score with best play from the tablebases, taking the accrual into account. It is followed by the number of moves until this score is reached: `rmob=-g2.0 in 7`, `rmob=g0.0 in 8` for a mate in 8, `in 0` if it is the accrual already. Without the `.dto` files only the score is written, and without the `.xtra` files it is only written right after a capture or a pawn move. It is left out if the position isn't in the tablebases. With `-rmob`, the game ends when it is equal to the accrual. Without it, the fifty-move rule still applies to the game but not to this score.
 - After a checkmate or a stalemate, both are its score.
 - `rtb=` is the number of reset mobility tablebase hits of the engine, or `null` if it doesn't report them.
 - `R50=` stays at 50 in rMob tablebase positions, as the fifty-move rule is ignored.
