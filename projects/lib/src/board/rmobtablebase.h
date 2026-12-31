@@ -77,13 +77,18 @@ class LIB_EXPORT RmobTablebase
 		 * score \a accrual obtained since the last capture or pawn move.
 		 * If \a score is equal to \a accrual, nobody can do better.
 		 *
+		 * If \a distance is not null, it is set to the number of moves
+		 * until this score is reached, 0 if it is the accrual already,
+		 * or to -1 if the files which tell it (.dto) are missing.
+		 *
 		 * Returns false if the position isn't found.
 		 */
 		static bool probe(const Chess::Side& side,
 				  const Chess::Square& enpassantSq,
 				  const PieceList& pieces,
 				  int accrual,
-				  int* score);
+				  int* score,
+				  int* distance = nullptr);
 		/*! Returns \a score in the G convention, eg. "g3.0" or "-g12.5". */
 		static QString scoreString(int score);
 		/*!

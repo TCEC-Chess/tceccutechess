@@ -1112,7 +1112,7 @@ int StandardBoard::concededRmob()
 	return RmobTablebase::concededScore(count, inCheck(sideToMove()));
 }
 
-bool StandardBoard::probeRmob(int accrual, int* score) const
+bool StandardBoard::probeRmob(int accrual, int* score, int* distance) const
 {
 	if (!hasRmobScores()
 	||  pieceCount() + pawnCount() > RmobTablebase::cardinality())
@@ -1134,7 +1134,7 @@ bool StandardBoard::probeRmob(int accrual, int* score) const
 	}
 
 	return RmobTablebase::probe(sideToMove(), chessSquare(enpassantSquare()),
-				    pieces, accrual, score);
+				    pieces, accrual, score, distance);
 }
 
 Result StandardBoard::tablebaseResult(unsigned int* dtz) const

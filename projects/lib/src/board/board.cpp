@@ -933,10 +933,11 @@ int Board::concededRmob()
 	return 0;
 }
 
-bool Board::probeRmob(int accrual, int* score) const
+bool Board::probeRmob(int accrual, int* score, int* distance) const
 {
 	Q_UNUSED(accrual);
 	Q_UNUSED(score);
+	Q_UNUSED(distance);
 	return false;
 }
 

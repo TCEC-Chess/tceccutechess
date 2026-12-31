@@ -1130,13 +1130,13 @@ void ChessGame::updateRmobAccrual()
 		m_rmobAccrual = m_board->sideToMove() == Chess::Side::White ? -score : score;
 }
 
-bool ChessGame::probeRmob(int* score) const
+bool ChessGame::probeRmob(int* score, int* distance) const
 {
 	const int sign = m_board->sideToMove() == Chess::Side::White ? 1 : -1;
 	// Right after a capture or a pawn move the tables count the mobility of the
 	// position themselves, and the .rmob files are enough
 	const int accrual = m_board->reversibleMoveCount() == 0 ? 0 : sign * m_rmobAccrual;
-	if (!m_board->probeRmob(accrual, score))
+	if (!m_board->probeRmob(accrual, score, distance))
 		return false;
 
 	*score *= sign;
@@ -1151,6 +1151,7 @@ QString ChessGame::rmobStatusString()
 
 	int accrual = m_rmobAccrual;
 	int best = 0;
+	int distance = 0;
 	bool bestKnown = false;
 
 	if (m_board->legalMoves().isEmpty())
@@ -1164,14 +1165,19 @@ QString ChessGame::rmobStatusString()
 		bestKnown = true;
 	}
 	else
-		bestKnown = probeRmob(&best);
+		bestKnown = probeRmob(&best, &distance);
 
 	m_rmobAccrual = previousAccrual;
 
-	// Accrual 'acc' and score with best play 'rmob', from White's point of view
+	// Accrual 'acc' and score with best play 'rmob', from White's point of view.
+	// The number of moves until this score is left out if it isn't known
 	QString str(", acc=" + RmobTablebase::scoreString(accrual));
 	if (bestKnown)
+	{
 		str += ", rmob=" + RmobTablebase::scoreString(best);
+		if (best != 0 && distance >= 0)
+			str += " in " + QString::number(distance);
+	}
 	return str;
 }
 
