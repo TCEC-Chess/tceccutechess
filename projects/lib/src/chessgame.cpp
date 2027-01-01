@@ -201,6 +201,16 @@ QString ChessGame::evalString(const MoveEvaluation& eval, const Chess::Move& mov
 		} else {
 			str += sScore;
 		}
+
+		// win, draw and loss chances from white's perspective 'wdl'
+		const QVector<int> wdl = eval.wdl();
+		if (wdl.size() == 3) {
+			const bool isBlack = side == Chess::Side::Black;
+			str += QString(", wdl=%1 %2 %3")
+				.arg(wdl[isBlack ? 2 : 0])
+				.arg(wdl[1])
+				.arg(wdl[isBlack ? 0 : 2]);
+		}
 	}
 
 	m_board->makeMove(move);

@@ -21,6 +21,7 @@
 
 #include <QString>
 #include <QMetaType>
+#include <QVector>
 
 /*!
  * \brief Evaluation data for a chess move.
@@ -79,6 +80,13 @@ class LIB_EXPORT MoveEvaluation
 		 * \note For human players an empty string is returned.
 		 */
 		QString scoreText() const;
+
+		/*!
+		 * The chances of a win, a draw and a loss in permille, from
+		 * the player's point of view. They belong to the score.
+		 * Empty if the engine doesn't report them.
+		 */
+		QVector<int> wdl() const;
 
 		/*! Move time in milliseconds. */
 		int time() const;
@@ -152,6 +160,9 @@ class LIB_EXPORT MoveEvaluation
 		/*! Sets the score to \a score. */
 		void setScore(int score);
 
+		/*! Sets the chances of a win, a draw and a loss to \a wdl. */
+		void setWdl(const QVector<int>& wdl);
+
 		/*! Sets the move time to \a time. */
 		void setTime(int time);
 
@@ -198,6 +209,7 @@ class LIB_EXPORT MoveEvaluation
 		quint64 m_nps;
 		quint64 m_tbHits;
 		quint64 m_rmobTbHits;
+		QVector<int> m_wdl;
 		QString m_pv;
 		QString m_ponderMove;
 };
