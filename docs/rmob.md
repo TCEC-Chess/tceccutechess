@@ -13,7 +13,7 @@ Cute Chess can play such games, tell the engines about it, stop when nothing bet
 | | Normal chess | Reset mobility | Reset mobility with a komi |
 |---|---|---|---|
 | **You give** | nothing | `-rmob` | the same, and openings with a `Komi` tag |
-| **Engines are told** | `go ...` | `go ... rmob` | `go ... komi 3.75` |
+| **Engines are told** | `ucinewgame`<br>`go ...` | `ucinewgame rmob`<br>`go ... rmob` | `ucinewgame komi 3.75`<br>`go ... komi 3.75` |
 | **They play for** | win, draw or loss | the best score | a score better than the komi, or as good as it |
 | **In the PGN file** | `Result` | `Result`, `RmobScore` | `Result`, `RmobScore`, `Komi`, `KomiResult` |
 
@@ -267,14 +267,15 @@ With `-tournamentfile`, the reset mobility of the games is also in the JSON file
 
 ## Engines
 
-Cute Chess tells UCI engines what they play for at the end of **each** `go` command:
+Cute Chess tells UCI engines what they play for **twice**: in `ucinewgame` at the start of the game, and at the end of **each** `go` command.
 
-| Game | Command |
-|---|---|
-| without `-rmob` | `go wtime 60000 btime 60000` |
-| with `-rmob` | `go wtime 60000 btime 60000 rmob` |
-| with `-rmob` and a komi | `go wtime 60000 btime 60000 komi 3.75` |
+| Game | At the start | Each move |
+|---|---|---|
+| without `-rmob` | `ucinewgame` | `go wtime 60000 btime 60000` |
+| with `-rmob` | `ucinewgame rmob` | `go wtime 60000 btime 60000 rmob` |
+| with `-rmob` and a komi | `ucinewgame komi 3.75` | `go wtime 60000 btime 60000 komi 3.75` |
 
+- **`ucinewgame` is the moment to prepare for this kind of game:** clear the hash tables, load another network, and so on. Cute Chess then sends `isready` and waits for `readyok` before it starts the clock.
 - **`komi` replaces `rmob`:** they are never sent together. The komi has the sign of the opening, it is not turned to the side to move.
 - **A plain `go` means normal chess.** All the draws are equal for the engines then, even if their tablebases are loaded.
 - **The accrual is not sent.** Engines find it from the moves of the game, which they receive as usual.
@@ -283,7 +284,8 @@ Cute Chess tells UCI engines what they play for at the end of **each** `go` comm
 ### Which engines can play
 
 - **Recent mobFish and mobLa,** see [Quick start](#quick-start).
-- **Their older versions ignore `rmob` and `komi`.** They play for reset mobility whenever their tablebases are loaded, in normal games too.
+- **Versions from before January 2027** only know `rmob` and `komi` in `go`, which is enough to play. mobLa then answers `ucinewgame rmob` with an error message and doesn't empty its cache between games. Update it.
+- **Even older versions ignore both words.** They play for reset mobility whenever their tablebases are loaded, in normal games too.
 - **Other UCI engines** can play, and should ignore the unknown words, as the UCI protocol asks. But they have no reason to look for a better score in a drawn position.
 - **Xboard engines** can play too, but are not told anything.
 

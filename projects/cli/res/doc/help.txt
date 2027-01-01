@@ -90,9 +90,9 @@ Options:
 			N pieces or less.
   -tbignore50		Disable the fifty move rule for tablebase adjudication.
   -rmob			Play for reset mobility instead of normal chess. UCI
-			engines are told so by 'rmob' at the end of each 'go'
-			command. They have their own tablebases, for instance
-			with option.RmobPath=PATHS.
+			engines are told so by 'rmob' after 'ucinewgame' and at
+			the end of each 'go' command. They have their own
+			tablebases, for instance with option.RmobPath=PATHS.
 			With as many pieces as its largest tablebase, or less,
 			the fifty move and insufficient material rules are
 			ignored, and the game ends when the best reset mobility
