@@ -1,0 +1,16 @@
+<!DOCTYPE RCC><RCC version="1.0">
+<qresource prefix="/rmob">
+	<file>KBvK.rmob</file>
+	<file>KBvK.xtra</file>
+	<file>KNvK.rmob</file>
+	<file>KNvK.xtra</file>
+	<file>KPvK.rmob</file>
+	<file>KPvK.xtra</file>
+	<file>KQvK.rmob</file>
+	<file>KQvK.xtra</file>
+	<file>KRvK.rmob</file>
+	<file>KRvK.xtra</file>
+	<file>KvK.rmob</file>
+	<file>KvK.xtra</file>
+</qresource>
+</RCC>

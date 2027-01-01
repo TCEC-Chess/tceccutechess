@@ -45,6 +45,8 @@ class GameSettingsWidget : public QWidget
 		TimeControl timeControl() const;
 		bool pondering() const;
 		GameAdjudicator adjudicator() const;
+		bool rmob() const;
+		int rmobMoveDelay() const;
 		OpeningSuite* openingSuite() const;
 		int openingSuiteDepth() const;
 		OpeningBook* openingBook() const;

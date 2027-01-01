@@ -38,6 +38,7 @@
 #include <openingsuite.h>
 #include <sprt.h>
 #include <board/syzygytablebase.h>
+#include <board/rmobtablebase.h>
 #include <board/result.h>
 #include <jsonparser.h>
 #include <jsonserializer.h>
@@ -261,6 +262,18 @@ bool parseEngine(const QStringList& args, EngineData& data, QVariantMap stMap, Q
 
 			data.config.setRestartMode(mode);
 		}
+		// Seconds the engine has to start and to answer
+		else if (name == "timeout")
+		{
+			bool ok = false;
+			const int timeout = val.toInt(&ok);
+			if (!ok || timeout < 1 || timeout > 86400)
+			{
+				qWarning() << "Invalid timeout:" << val;
+				return false;
+			}
+			data.config.setTimeout(timeout);
+		}
 		// Trust all result claims coming from the engine?
 		else if (name == "trust")
 		{
@@ -331,12 +344,12 @@ bool parseEngine(const QStringList& args, EngineData& data, QVariantMap stMap, Q
 		}
 		else if (name == "nodes")
 		{
-			if (val.toInt() <= 0)
+			if (val.toLongLong() <= 0)
 			{
 				qWarning() << "Invalid node limit:" << val;
 				return false;
 			}
-			data.tc.setNodeLimit(val.toInt());
+			data.tc.setNodeLimit(val.toLongLong());
 		}
 		else if (name == "ponder")
 		{
@@ -379,6 +392,10 @@ EngineMatch* parseMatch(const QStringList& args, CuteChessCoreApplication& app)
  	parser.addOption("-tbdrawonly", QVariant::Bool, 0, 0); 
 	parser.addOption("-tbpieces", QVariant::Int, 1, 1);
 	parser.addOption("-tbignore50", QVariant::Bool, 0, 0);
+	parser.addOption("-rmob", QVariant::Bool, 0, 0);
+	parser.addOption("-rmobpath", QVariant::String, 1, 1);
+	parser.addOption("-rmobdelay", QVariant::Double, 1, 1);
+	parser.addOption("-rmobadjudicate", QVariant::Bool, 0, 0);
 	parser.addOption("-event", QVariant::String, 1, 1);
 	parser.addOption("-games", QVariant::Int, 1, 1);
 	parser.addOption("-rounds", QVariant::Int, 1, 1);
@@ -823,6 +840,22 @@ EngineMatch* parseMatch(const QStringList& args, CuteChessCoreApplication& app)
 					SyzygyTablebase::setNoRule50();
 				tMap.insert("tbIgnore50", flag);
 			}
+			// Reset mobility rules in tablebase positions
+			else if (name == "-rmob")
+				tMap.insert("rMob", value.toBool());
+			// Reset mobility tablebases
+			else if (name == "-rmobpath")
+				tMap.insert("rMobPath", value.toString());
+			// Stop as soon as the tablebases know the score
+			else if (name == "-rmobadjudicate")
+				tMap.insert("rMobAdjudicate", value.toBool());
+			// Seconds between two moves in tablebase positions
+			else if (name == "-rmobdelay")
+			{
+				ok = value.toDouble() >= 0;
+				if (ok)
+					tMap.insert("rMobDelay", value.toDouble());
+			}
 			// Event name
 			else if (name == "-event")
 			{
@@ -1095,6 +1128,42 @@ EngineMatch* parseMatch(const QStringList& args, CuteChessCoreApplication& app)
 	}
 
 	match->setOutputFormats(wantsPgnFormat, wantsJsonFormat);
+
+	// The rules depend on these tablebases, so don't start without the ones of
+	// the given path. Without a path, there are the ones of the program.
+	if (tMap.value("rMob").toBool())
+	{
+		const QString path = tMap.value("rMobPath").toString();
+		if (RmobTablebase::initialize(path))
+		{
+			const double delay = qBound(0.0, tMap.value("rMobDelay").toDouble(), 86400.0);
+			tournament->setRmob(true, qRound(delay * 1000),
+					    tMap.value("rMobAdjudicate").toBool());
+			qInfo("Reset mobility tablebases: up to %d pieces",
+			      RmobTablebase::cardinality());
+		}
+		else
+		{
+			if (RmobTablebase::cardinality() == 0)
+				qWarning("Reset mobility is not supported by this build");
+			else
+				qWarning("Could not load reset mobility tablebases from rMobPath \"%s\"", qUtf8Printable(path));
+			delete match;
+			delete tournament;
+			return nullptr;
+		}
+	}
+
+	// Without -rmob, they are only used to write the scores in the PGN
+	else if (tMap.contains("rMobPath"))
+	{
+		const QString path = tMap.value("rMobPath").toString();
+		if (RmobTablebase::initialize(path))
+			qInfo("Reset mobility tablebases: up to %d pieces",
+			      RmobTablebase::cardinality());
+		else
+			qWarning("Could not load reset mobility tablebases from rMobPath \"%s\"", qUtf8Printable(path));
+	}
 
 	if (tMap.contains("eloKfactor"))
 		match->setEloKfactor(tMap["eloKfactor"].toDouble());

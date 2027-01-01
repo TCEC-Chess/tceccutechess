@@ -40,6 +40,34 @@ seconds:
 See `cutechess-cli -help` for descriptions of the supported options or manuals
 for full documentation.
 
+### Reset mobility games
+
+Reset mobility was invented by Aloril of the TCEC, the Top Chess Engine
+Championship: see [R-Mobility](https://wiki.chessdom.org/R-Mobility) on the TCEC
+wiki. The generated tablebases can be browsed and downloaded at
+[rmob.ai](https://rmob.ai).
+
+In a reset mobility game, a side which can't mate still tries to leave its
+opponent with as few legal moves as possible. There are three kinds of games:
+
+| | You give | Engines are told |
+|---|---|---|
+| Normal chess | nothing | `ucinewgame`, `go ...` |
+| Reset mobility | `-rmob` | `ucinewgame rmob`, `go ... rmob` |
+| With a komi | the same, and a tag like `[Komi "3.75"]` in the PGN openings | `ucinewgame komi 3.75`, `go ... komi 3.75` |
+
+Cute Chess has the tablebases of up to 3 pieces built in. For example, with
+larger ones, which the engines and Cute Chess each read:
+
+    $ TB=/tb/rmob:/tb/dto:/tb/xtra
+    $ cutechess-cli -engine name=A cmd=engine1 -engine name=B cmd=engine2 -each proto=uci tc=60+1 option.RmobPath=$TB -rmob -rmobpath $TB -pgnout games.pgn
+
+The score of each game is in the `RmobScore` tag of the PGN file. The engines
+need a version which knows `rmob` and `komi`, like
+[mobFish](https://github.com/windfishballad/mobFish) and
+[mobLa](https://github.com/windfishballad/mobLa).
+**The full guide is in [docs/rmob.md](docs/rmob.md).**
+
 Translation
 -----------
 

@@ -32,6 +32,7 @@
 namespace Chess { class Board; }
 class ChessPlayer;
 class OpeningBook;
+class QTimer;
 class MoveEvaluation;
 
 
@@ -69,6 +70,36 @@ class LIB_EXPORT ChessGame : public QObject
 				    Chess::Side side = Chess::Side(),
 				    int depth = 1000);
 		void setAdjudicator(const GameAdjudicator& adjudicator);
+		/*!
+		 * Sets whether the game is played for reset mobility. In
+		 * tablebase positions, waits \a moveDelay milliseconds after
+		 * each move so that the spectators can follow. With
+		 * \a adjudicate, the game ends in the first of them, with its
+		 * score with best play.
+		 *
+		 * Must be called before the opening is set.
+		 * \sa RmobTablebase
+		 */
+		void setRmob(bool enabled, int moveDelay = 0, bool adjudicate = false);
+		/*!
+		 * Sets the komi of a reset mobility game in quarters of G. It's
+		 * ignored if setRmob() has not enabled reset mobility before.
+		 *
+		 * setMoves() sets it to the "Komi" tag of the opening, if any.
+		 * \sa Chess::Board::setRmobKomi()
+		 */
+		void setRmobKomi(int komi);
+		/*! Returns the komi in quarters of G, or 0 if there's none. */
+		int rmobKomi() const;
+		/*!
+		 * Writes the reset mobility of the finished game to \a score,
+		 * from White's point of view, also when it wasn't played for it.
+		 *
+		 * Returns false if there's none: the game was interrupted, or
+		 * the variant doesn't support it.
+		 * \sa RmobTablebase
+		 */
+		bool rmobScore(int* score) const;
 		void setStartDelay(int time);
 		void setBookOwnership(bool enabled);
 		void setLiveOutput(const QString &livePgnOut, PgnGame::PgnMode livePgnOutMode,
@@ -127,6 +158,12 @@ class LIB_EXPORT ChessGame : public QObject
 
 		void updateLiveFiles() const;
 
+		void updateRmobAccrual();
+		bool probeRmob(int* score, int* distance = nullptr) const;
+		QString rmobStatusString();
+		Chess::Result rmobResult();
+		void setRmobScore();
+
 		QString evalString(const MoveEvaluation& eval, const Chess::Move& move);
 		QString statusString(const Chess::Move& move, bool doMove);
 
@@ -151,6 +188,15 @@ class LIB_EXPORT ChessGame : public QObject
 		QSemaphore m_pauseSem;
 		QSemaphore m_resumeSem;
 		GameAdjudicator m_adjudicator;
+		// Best reset mobility since the last capture or pawn move, from
+		// White's point of view
+		int m_rmobAccrual;
+		int m_rmobScore;
+		bool m_rmobScoreKnown;
+		bool m_rmobWarned;
+		int m_rmobMoveDelay;
+		bool m_rmobAdjudicate;
+		QTimer* m_turnTimer;
 
 		// live output support
 		QString m_livePgnOut;

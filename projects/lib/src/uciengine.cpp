@@ -20,6 +20,8 @@
 #include <QString>
 #include <QStringList>
 
+#include <algorithm>
+
 #include "board/board.h"
 #include "board/boardfactory.h"
 #include "timecontrol.h"
@@ -147,7 +149,7 @@ void UciEngine::startGame()
 		m_startFen = board()->fenString(Chess::Board::XFen);
 	setVariant(board()->variant());
 
-	write("ucinewgame");
+	write("ucinewgame" + rmobCommand());
 
 
 
@@ -301,7 +303,17 @@ void UciEngine::startThinking()
 	if (myTc->nodeLimit() > 0)
 		command += QString(" nodes %1").arg(myTc->nodeLimit());
 
-	write(command);
+	write(command + rmobCommand());
+}
+
+QString UciEngine::rmobCommand()
+{
+	// Nothing for normal chess. Other engines ignore it, like any unknown token
+	if (!board()->isRmobEnabled())
+		return QString();
+	if (board()->rmobKomi() != 0)
+		return QString(" komi %1").arg(board()->rmobKomi() / 4.0);
+	return " rmob";
 }
 
 void UciEngine::startPondering()
@@ -379,6 +391,21 @@ QStringRef UciEngine::parseUciTokens(const QStringRef& first,
 	return token;
 }
 
+// Reads the win, draw and loss chances at \a index, or returns an empty vector
+static QVector<int> parseWdl(const QVarLengthArray<QStringRef>& tokens, int index)
+{
+	QVector<int> wdl;
+	for (int i = index; i < index + 3 && i < tokens.size(); i++)
+	{
+		bool ok = false;
+		const int value = tokens[i].toString().toInt(&ok);
+		if (!ok || value < 0)
+			break;
+		wdl.append(value);
+	}
+	return wdl.size() == 3 ? wdl : QVector<int>();
+}
+
 void UciEngine::parseInfo(const QVarLengthArray<QStringRef>& tokens,
 			  int type,
 			  MoveEvaluation* eval)
@@ -397,6 +424,7 @@ void UciEngine::parseInfo(const QVarLengthArray<QStringRef>& tokens,
 		InfoHashFull,
 		InfoNps,
 		InfoTbHits,
+		InfoRmobTbHits,
 		InfoCpuLoad,
 		InfoString,
 		InfoRefutation,
@@ -429,6 +457,7 @@ void UciEngine::parseInfo(const QVarLengthArray<QStringRef>& tokens,
 	case InfoScore:
 		{
 			int score = 0;
+			QVector<int> wdl;
 			for (int i = 1; i < tokens.size(); i++)
 			{
 				if (tokens[i - 1] == "cp")
@@ -441,14 +470,22 @@ void UciEngine::parseInfo(const QVarLengthArray<QStringRef>& tokens,
 					else if (score < 0)
 						score = -99000 - score * 2;
 				}
+				else if (tokens[i - 1] == "wdl")
+				{
+					wdl = parseWdl(tokens, i);
+				}
 				else if (tokens[i - 1] == "lowerbound"
 				     ||  tokens[i - 1] == "upperbound")
 					return;
 				i++;
 			}
 			if (whiteEvalPov() && side() == Chess::Side::Black)
+			{
 				score = -score;
+				std::reverse(wdl.begin(), wdl.end());
+			}
 			eval->setScore(score);
+			eval->setWdl(wdl);
 		}
 		break;
 	case InfoNps:
@@ -456,6 +493,9 @@ void UciEngine::parseInfo(const QVarLengthArray<QStringRef>& tokens,
 		break;
 	case InfoTbHits:
 		eval->setTbHits(tokens[0].toString().toULongLong());
+		break;
+	case InfoRmobTbHits:
+		eval->setRmobTbHits(tokens[0].toString().toULongLong());
 		break;
 	case InfoHashFull:
 		eval->setHashUsage(tokens[0].toString().toInt());
@@ -481,6 +521,7 @@ void UciEngine::parseInfo(const QStringRef& line)
 		"hashfull",
 		"nps",
 		"tbhits",
+		"rmobtbhits",
 		"cpuload",
 		"string",
 		"refutation",
@@ -499,7 +540,7 @@ void UciEngine::parseInfo(const QStringRef& line)
 
 	while (!token.isNull())
 	{
-		token = parseUciTokens(token, types, 16, tokens, type);
+		token = parseUciTokens(token, types, 17, tokens, type);
 		parseInfo(tokens, type, &eval);
 	}
 	if (eval.isEmpty())

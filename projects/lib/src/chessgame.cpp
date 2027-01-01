@@ -22,6 +22,7 @@
 #include <QRegularExpression>
 #include "board/board.h"
 #include "board/westernboard.h"
+#include "board/rmobtablebase.h"
 #include "chessplayer.h"
 #include "openingbook.h"
 #include "chessengine.h"
@@ -177,6 +178,12 @@ QString ChessGame::evalString(const MoveEvaluation& eval, const Chess::Move& mov
 		else
 			str += QString::number(eval.tbHits());
 
+		// reset mobility tbhits 'rtb'
+		if (eval.rmobTbHits() != MoveEvaluation::NULL_TBHITS)
+			str += ", rtb=" + QString::number(eval.rmobTbHits());
+		else if (m_board->isRmobEnabled())
+			str += ", rtb=null";
+
 		// hash usage
 		str += ", h=" + QString::number(eval.hashUsage() / 10.0, 'f', 1);
 
@@ -194,12 +201,23 @@ QString ChessGame::evalString(const MoveEvaluation& eval, const Chess::Move& mov
 		} else {
 			str += sScore;
 		}
+
+		// win, draw and loss chances from white's perspective 'wdl'
+		const QVector<int> wdl = eval.wdl();
+		if (wdl.size() == 3) {
+			const bool isBlack = side == Chess::Side::Black;
+			str += QString(", wdl=%1 %2 %3")
+				.arg(wdl[isBlack ? 2 : 0])
+				.arg(wdl[1])
+				.arg(wdl[isBlack ? 0 : 2]);
+		}
 	}
 
 	m_board->makeMove(move);
 
 	// 50-move clock 'R50'
-	str += ", R50=" + QString::number((100 - m_board->reversibleMoveCount()) / 2);
+	const int reversibleMoves = m_board->isRmobPosition() ? 0 : m_board->reversibleMoveCount();
+	str += ", R50=" + QString::number((100 - reversibleMoves) / 2);
 
 	// draw rule clock 'Rd'
 	str += ", Rd=" + QString::number(m_adjudicator.drawClock(m_board, eval));
@@ -267,6 +285,10 @@ QString ChessGame::statusString(const Chess::Move& move, bool doMove)
 		str += QString::number(v);
 	}
 
+	// Reset mobility, also when the game isn't played for it
+	if (m_board->hasRmobScores())
+		str += rmobStatusString();
+
 	if (doMove)
 		m_board->undoMove();
 
@@ -284,9 +306,19 @@ ChessGame::ChessGame(Chess::Board* board, PgnGame* pgn, QObject* parent)
 	  m_pgnInitialized(false),
 	  m_bookOwnership(false),
 	  m_boardShouldBeFlipped(false),
-	  m_pgn(pgn)
+	  m_pgn(pgn),
+	  m_rmobAccrual(0),
+	  m_rmobScore(0),
+	  m_rmobScoreKnown(false),
+	  m_rmobWarned(false),
+	  m_rmobMoveDelay(0),
+	  m_rmobAdjudicate(false),
+	  m_turnTimer(new QTimer(this))
 {
 	Q_ASSERT(pgn != nullptr);
+
+	m_turnTimer->setSingleShot(true);
+	connect(m_turnTimer, SIGNAL(timeout()), this, SLOT(startTurn()));
 
 	for (int i = 0; i < 2; i++)
 	{
@@ -384,6 +416,7 @@ void ChessGame::stop(bool emitMoveChanged)
 		return;
 
 	m_finished = true;
+	m_turnTimer->stop();
 	emit humanEnabled(false);
 	if (!m_gameInProgress)
 	{
@@ -406,6 +439,7 @@ void ChessGame::stop(bool emitMoveChanged)
 	m_pgn->setResult(m_result);
 	m_pgn->setResultDescription(m_result.description());
 	m_pgn->setTag("TerminationDetails", m_result.shortDescription());
+	setRmobScore();
 
 	if (emitMoveChanged && plies > 1)
 	{
@@ -492,7 +526,10 @@ void ChessGame::onMoveMade(const Chess::Move& move)
 
 	// Get the result before sending the move to the opponent
 	m_board->makeMove(move);
+	updateRmobAccrual();
 	m_result = m_board->result();
+	if (m_result.isNone())
+		m_result = rmobResult();
 	if (m_result.isNone())
 	{
 		if (m_adjudicator.resets() && m_board->reversibleMoveCount() == 0)
@@ -510,7 +547,16 @@ void ChessGame::onMoveMade(const Chess::Move& move)
 	if (m_result.isNone())
 	{
 		emitLastMove();
-		startTurn();
+
+		// Leave some time to the spectators
+		if (m_rmobMoveDelay > 0 && m_board->isRmobPosition()
+		&&  !playerToMove()->isHuman())
+		{
+			emit humanEnabled(false);
+			m_turnTimer->start(m_rmobMoveDelay);
+		}
+		else
+			startTurn();
 	}
 	else
 	{
@@ -523,7 +569,7 @@ void ChessGame::onMoveMade(const Chess::Move& move)
 
 void ChessGame::startTurn()
 {
-	if (m_paused)
+	if (m_paused || m_finished || m_turnTimer->isActive())
 		return;
 
 	Chess::Side side(m_board->sideToMove());
@@ -664,6 +710,14 @@ void ChessGame::setMoves(const QVector<Chess::Move>& moves)
 
 bool ChessGame::setMoves(const PgnGame& pgn)
 {
+	const QString komiTag(pgn.tagValue("Komi"));
+	bool komiOk = false;
+	const int komi = RmobTablebase::parseKomi(komiTag, &komiOk);
+	if (!komiOk)
+		qWarning("Invalid komi in the opening, it must be a multiple of "
+			 "0.25 between -64 and 64: %s", qUtf8Printable(komiTag));
+	setRmobKomi(komi);
+
 	setStartingFen(pgn.startingFenString());
 	if (!resetBoard())
 		return false;
@@ -707,6 +761,15 @@ void ChessGame::setOpeningBook(const OpeningBook* book,
 void ChessGame::setAdjudicator(const GameAdjudicator& adjudicator)
 {
 	m_adjudicator = adjudicator;
+}
+
+void ChessGame::setRmob(bool enabled, int moveDelay, bool adjudicate)
+{
+	Q_ASSERT(!m_gameInProgress);
+	Q_ASSERT(moveDelay >= 0);
+	m_board->setRmobEnabled(enabled);
+	m_rmobMoveDelay = moveDelay;
+	m_rmobAdjudicate = adjudicate;
 }
 
 void ChessGame::generateOpening()
@@ -924,6 +987,9 @@ void ChessGame::initializePgn()
 		m_pgn->setTag("BlackTimeControl", m_timeControl[Chess::Side::Black].toString());
 	}
 
+	if (rmobKomi() != 0)
+		m_pgn->setTag("Komi", RmobTablebase::komiString(rmobKomi()));
+
 	// this is a hack, but it works
 	QString engineOptions;
 	if (!m_player[Chess::Side::White]->isHuman()) {
@@ -993,6 +1059,9 @@ void ChessGame::startGame()
 		m_player[side]->newGame(side, m_player[side.opposite()], m_board);
 	}
 
+	m_rmobAccrual = 0;
+	updateRmobAccrual();
+
 	// Play the forced opening moves first
 	for (int i = 0; i < m_moves.size(); i++)
 	{
@@ -1004,6 +1073,7 @@ void ChessGame::startGame()
 		playerToMove()->makeBookMove(move);
 		playerToWait()->makeMove(move);
 		m_board->makeMove(move);
+		updateRmobAccrual();
 		
 		emitLastMove();
 
@@ -1014,6 +1084,16 @@ void ChessGame::startGame()
 			stop();
 			return;
 		}
+	}
+
+	m_result = rmobResult();
+	if (!m_result.isNone())
+	{
+		qWarning(m_rmobAdjudicate ? "The opening is already in the reset mobility tablebases"
+					  : "The opening has already reached its best reset mobility");
+		stop();
+		updateLiveFiles();
+		return;
 	}
 
 	updateLiveFiles();
@@ -1028,6 +1108,173 @@ void ChessGame::startGame()
 	}
 	
 	startTurn();
+}
+
+void ChessGame::setRmobKomi(int komi)
+{
+	Q_ASSERT(!m_gameInProgress);
+
+	if (komi != 0 && !m_board->isRmobEnabled())
+	{
+		qWarning("The komi is ignored, as reset mobility is not enabled");
+		komi = 0;
+	}
+	m_board->setRmobKomi(komi);
+}
+
+int ChessGame::rmobKomi() const
+{
+	return m_board->rmobKomi();
+}
+
+void ChessGame::updateRmobAccrual()
+{
+	if (!m_board->hasRmobScores())
+		return;
+
+	if (m_board->reversibleMoveCount() == 0)
+		m_rmobAccrual = 0;
+
+	const int score = m_board->concededRmob();
+	if (score > qAbs(m_rmobAccrual))
+		m_rmobAccrual = m_board->sideToMove() == Chess::Side::White ? -score : score;
+}
+
+bool ChessGame::probeRmob(int* score, int* distance) const
+{
+	const int sign = m_board->sideToMove() == Chess::Side::White ? 1 : -1;
+	// Right after a capture or a pawn move the tables count the mobility of the
+	// position themselves, and the .rmob files are enough
+	const int accrual = m_board->reversibleMoveCount() == 0 ? 0 : sign * m_rmobAccrual;
+	if (!m_board->probeRmob(accrual, score, distance))
+		return false;
+
+	*score *= sign;
+	return true;
+}
+
+QString ChessGame::rmobStatusString()
+{
+	// The move is only played on the board for now, not counted in the game
+	const int previousAccrual = m_rmobAccrual;
+	updateRmobAccrual();
+
+	int accrual = m_rmobAccrual;
+	int best = 0;
+	int distance = 0;
+	bool bestKnown = false;
+
+	if (m_board->legalMoves().isEmpty())
+	{
+		// Checkmate or stalemate
+		accrual = m_board->result().winner().isNull() ? RmobTablebase::StalemateScore
+							      : RmobTablebase::MateScore;
+		if (m_board->sideToMove() == Chess::Side::White)
+			accrual = -accrual;
+		best = accrual;
+		bestKnown = true;
+	}
+	else
+		bestKnown = probeRmob(&best, &distance);
+
+	m_rmobAccrual = previousAccrual;
+
+	// Accrual 'acc' and score with best play 'rmob', from White's point of view.
+	// The number of moves until this score is left out if it isn't known
+	QString str(", acc=" + RmobTablebase::scoreString(accrual));
+	if (bestKnown)
+	{
+		str += ", rmob=" + RmobTablebase::scoreString(best);
+		if (best != 0 && distance >= 0)
+			str += " in " + QString::number(distance);
+	}
+	return str;
+}
+
+Chess::Result ChessGame::rmobResult()
+{
+	if (!m_board->isRmobPosition())
+		return Chess::Result();
+
+	int score = 0;
+	if (!probeRmob(&score))
+	{
+		if (!m_rmobWarned)
+			qWarning("Not in the reset mobility tablebases: %s",
+				 qUtf8Printable(m_board->fenString()));
+		m_rmobWarned = true;
+		return Chess::Result();
+	}
+
+	if (score != m_rmobAccrual)
+	{
+		// Go on until the best score is on the board
+		if (!m_rmobAdjudicate)
+			return Chess::Result();
+
+		// The score with best play is the result, also if it is a mate
+		Chess::Side winner(Chess::Side::NoSide);
+		if (qAbs(score) == RmobTablebase::MateScore)
+			winner = score > 0 ? Chess::Side::White : Chess::Side::Black;
+		return Chess::Result(Chess::Result::Adjudication, winner,
+				     "Reset mobility tablebases " + RmobTablebase::scoreString(score));
+	}
+
+	return Chess::Result(Chess::Result::Draw, Chess::Side::NoSide,
+			     "Reset mobility " + RmobTablebase::scoreString(score));
+}
+
+bool ChessGame::rmobScore(int* score) const
+{
+	if (m_rmobScoreKnown)
+		*score = m_rmobScore;
+	return m_rmobScoreKnown;
+}
+
+void ChessGame::setRmobScore()
+{
+	if (!m_board->hasRmobScores()
+	||  m_result.type() == Chess::Result::NoResult
+	||  m_result.type() == Chess::Result::ResultError)
+		return;
+
+	int score = m_rmobAccrual;
+
+	if (!m_result.winner().isNull())
+	{
+		// However the game was won
+		score = RmobTablebase::MateScore;
+		if (m_result.winner() == Chess::Side::Black)
+			score = -score;
+	}
+	else if (m_board->legalMoves().isEmpty())
+	{
+		score = RmobTablebase::StalemateScore;
+		if (m_board->sideToMove() == Chess::Side::White)
+			score = -score;
+	}
+	else if (m_board->isRmobEnabled() && m_result.type() != Chess::Result::Draw)
+	{
+		// Stopped before the end: use the score with best play if it's known
+		int best = 0;
+		if (probeRmob(&best))
+			score = best;
+	}
+
+	m_rmobScore = score;
+	m_rmobScoreKnown = true;
+
+	if (!m_board->isRmobEnabled())
+		return;
+
+	m_pgn->setTag("RmobScore", RmobTablebase::scoreString(score));
+
+	if (rmobKomi() != 0)
+	{
+		const Chess::Side winner(RmobTablebase::komiWinner(score, rmobKomi()));
+		m_pgn->setTag("KomiResult", winner.isNull() ? "1/2-1/2"
+			: winner == Chess::Side::White ? "1-0" : "0-1");
+	}
 }
 
 void ChessGame::updateLiveFiles() const

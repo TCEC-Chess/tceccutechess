@@ -198,12 +198,15 @@
       </widget>
      </item>
      <item row="3" column="1">
-      <widget class="QSpinBox" name="m_nodesSpin">
+      <widget class="QDoubleSpinBox" name="m_nodesSpin">
        <property name="toolTip">
         <string>Maximum number of nodes to search (engines only)</string>
        </property>
+       <property name="decimals">
+        <number>0</number>
+       </property>
        <property name="maximum">
-        <number>99999999</number>
+        <double>999999999999999.000000000000000</double>
        </property>
       </widget>
      </item>

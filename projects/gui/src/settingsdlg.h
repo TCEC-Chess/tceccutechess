@@ -44,6 +44,7 @@ class SettingsDialog : public QDialog
 
 	private slots:
 		void browseTbPath();
+		void addRmobPath();
 		void browseDefaultPgnOutFile();
 		void browseTournamentDefaultPgnOutFile();
 		void browseTournamentDefaultEpdOutFile();

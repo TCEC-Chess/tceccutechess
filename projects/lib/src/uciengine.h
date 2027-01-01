@@ -78,6 +78,8 @@ class LIB_EXPORT UciEngine : public ChessEngine
 		void setVariant(const QString& variant);
 		QString positionString();
 		void sendPosition();
+		/*! What a reset mobility game is played for: " rmob" or " komi 3.75". Empty in normal chess. */
+		QString rmobCommand();
 		void setPonderMove(const QString& moveString);
 		QString directPv(const QVarLengthArray<QStringRef>& tokens);
 		QString sanPv(const QVarLengthArray<QStringRef>& tokens);

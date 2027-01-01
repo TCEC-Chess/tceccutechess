@@ -18,6 +18,7 @@
 #include "econode.h"
 #include "board/board.h"
 
+#include "board/rmobtablebase.h"
 #include "enginematch.h"
 #include <QtMath>
 #include <QList>
@@ -193,6 +194,8 @@ void EngineMatch::generateSchedule(QVariantMap& eMap)
 					sMap["Duration"] = pMap["gameDuration"];
 				if (pMap.contains("finalFen"))
 					sMap["FinalFen"] = pMap["finalFen"];
+				if (pMap.contains("rMobilityResult"))
+					sMap["RMobilityResult"] = pMap["rMobilityResult"];
 				if (pMap.contains("ECO"))
 					sMap["ECO"] = pMap["ECO"];
 				if (pMap.contains("opening"))
@@ -380,6 +383,7 @@ public:
 
 	CrossTableData(QString engineName, int elo = 0, int crashes = 0, int strikes = 0) :
 		m_score(0),
+		m_rmobPoints(0),
 		m_neustadtlScore(0),
 		m_rating(elo),
 		m_gamesPlayedAsWhite(0),
@@ -399,6 +403,7 @@ public:
 
 	CrossTableData() :
 		m_score(0),
+		m_rmobPoints(0),
 		m_neustadtlScore(0),
 		m_rating(0),
 		m_gamesPlayedAsWhite(0),
@@ -421,6 +426,7 @@ public:
 	QString m_engineName;
 	QString m_engineAbbrev;
 	double m_score;
+	double m_rmobPoints;
 	double m_neustadtlScore;
 	int m_rating;
 	int m_gamesPlayedAsWhite;
@@ -497,6 +503,17 @@ bool sortCrossTableDataByScore(const CrossTableData &s1, const CrossTableData &s
 }
 #endif
 
+// The points of White for a reset mobility like "G2.5" or "-G2.5": from 1 for G0
+// to 0 for -G0, and nearer to 1/2 by a factor of 4 for each move of the opponent
+static double rmobPoints(const QString& result)
+{
+	const int pos = result.indexOf('G');
+	if (pos < 0)
+		return 0.5;
+	const double points = 0.5 * qPow(4.0, -result.mid(pos + 1).toDouble());
+	return pos > 0 ? 0.5 - points : 0.5 + points;
+}
+
 void EngineMatch::generateCrossTable(QVariantMap& eMap)
 {
 	QVariantList pList = eMap["matchProgress"].toList();
@@ -528,6 +545,10 @@ void EngineMatch::generateCrossTable(QVariantMap& eMap)
 		ctMap.insert(ctd.m_engineName, ctd);
 	}
 
+	// The reset mobility points are only given if all the finished games have them
+	int rmobGames = 0;
+	bool rmobKnown = true;
+
 	// calculate scores (nullified by disqualification) and crosstable strings
 	for (int i = 0; i < pList.size(); i++) {
 		QVariantMap pMap = pList.at(i).toMap();
@@ -548,6 +569,15 @@ void EngineMatch::generateCrossTable(QVariantMap& eMap)
 			if (result == "*") {
 				continue; // game in progress or invalid or something
 			}
+			if (pMap.contains("rMobilityResult")) {
+				rmobGames++;
+				if (!disqualified) {
+					const double points = rmobPoints(pMap["rMobilityResult"].toString());
+					whiteData.m_rmobPoints += points;
+					blackData.m_rmobPoints += 1.0 - points;
+				}
+			} else
+				rmobKnown = false;
 			if (result == "1-0") {
 				if (!disqualified) {
 					whiteData.m_score += 1;
@@ -770,6 +800,8 @@ void EngineMatch::generateCrossTable(QVariantMap& eMap)
 			obj["Abbreviation"] = i->m_engineAbbrev;
 			obj["Rating"] = i->m_rating;
 			obj["Score"] = i->m_score;
+			if (rmobKnown && rmobGames > 0)
+				obj["RMobilityScore"] = i->m_rmobPoints;
 			obj["GamesAsWhite"] = i->m_gamesPlayedAsWhite;
 			obj["GamesAsBlack"] = i->m_gamesPlayedAsBlack;
 			obj["WinsAsWhite"] = i->m_winsAsWhite;
@@ -1080,6 +1112,14 @@ void EngineMatch::onGameFinished(ChessGame* game, int number)
 					pMap.insert("gameDuration", pgn->gameDuration().toString("hh:mm:ss"));
 				}
 				pMap.insert("finalFen", game->board()->fenString());
+
+				// As "G2.5" or "-G2.5"
+				int rmobScore = 0;
+				if (game->rmobScore(&rmobScore))
+					pMap.insert("rMobilityResult",
+						    RmobTablebase::scoreString(rmobScore).toUpper());
+				else
+					pMap.remove("rMobilityResult");
 
 				MoveEvaluation eval;
 				QString sScore;

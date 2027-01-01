@@ -21,6 +21,7 @@
 
 #include <QString>
 #include <QMetaType>
+#include <QVector>
 
 /*!
  * \brief Evaluation data for a chess move.
@@ -80,6 +81,13 @@ class LIB_EXPORT MoveEvaluation
 		 */
 		QString scoreText() const;
 
+		/*!
+		 * The chances of a win, a draw and a loss in permille, from
+		 * the player's point of view. They belong to the score.
+		 * Empty if the engine doesn't report them.
+		 */
+		QVector<int> wdl() const;
+
 		/*! Move time in milliseconds. */
 		int time() const;
 
@@ -100,6 +108,12 @@ class LIB_EXPORT MoveEvaluation
 		 * \note For human players this is always 0.
 		 */
 		quint64 tbHits() const;
+
+		/*!
+		 * How many positions were found in reset mobility tablebases?
+		 * NULL_TBHITS if the engine doesn't report it.
+		 */
+		quint64 rmobTbHits() const;
 
 		/*!
 		 * How many permille of the engine's hash table is used?
@@ -146,6 +160,9 @@ class LIB_EXPORT MoveEvaluation
 		/*! Sets the score to \a score. */
 		void setScore(int score);
 
+		/*! Sets the chances of a win, a draw and a loss to \a wdl. */
+		void setWdl(const QVector<int>& wdl);
+
 		/*! Sets the move time to \a time. */
 		void setTime(int time);
 
@@ -157,6 +174,9 @@ class LIB_EXPORT MoveEvaluation
 
 		/*! Sets the tablebase hits count to \a tbHits. */
 		void setTbHits(quint64 tbHits);
+
+		/*! Sets the reset mobility tablebase hits count to \a tbHits. */
+		void setRmobTbHits(quint64 tbHits);
 
 		/*! Sets the hash table usage to \a hashUsage permille. */
 		void setHashUsage(int hashUsage);
@@ -188,6 +208,8 @@ class LIB_EXPORT MoveEvaluation
 		quint64 m_nodeCount;
 		quint64 m_nps;
 		quint64 m_tbHits;
+		quint64 m_rmobTbHits;
+		QVector<int> m_wdl;
 		QString m_pv;
 		QString m_ponderMove;
 };

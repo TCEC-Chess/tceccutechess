@@ -18,6 +18,7 @@
 
 #include "standardboard.h"
 #include "westernzobrist.h"
+#include "rmobtablebase.h"
 #include "syzygytablebase.h"
 
 namespace {
@@ -1072,6 +1073,70 @@ QString StandardBoard::defaultFenString() const
 	return "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
 }
 
+bool StandardBoard::hasRmobScores() const
+{
+	// Not for the variants which are based on this class
+	const QString name = variant();
+	return name == "standard" || name == "fischerandom";
+}
+
+bool StandardBoard::isRmobEnabled() const
+{
+	return WesternBoard::isRmobEnabled()
+		&& RmobTablebase::cardinality() > 0
+		&& hasRmobScores();
+}
+
+bool StandardBoard::isRmobPosition() const
+{
+	return isRmobEnabled()
+		&& pieceCount() + pawnCount() <= RmobTablebase::cardinality();
+}
+
+int StandardBoard::concededRmob()
+{
+	if (!hasRmobScores())
+		return 0;
+
+	// As in the tablebases, en passant captures are not counted
+	int count = 0;
+	const auto moves = legalMoves();
+	for (const Move& move : moves)
+	{
+		if (enpassantSquare() == 0
+		||  move.targetSquare() != enpassantSquare()
+		||  pieceAt(move.sourceSquare()).type() != Pawn)
+			count++;
+	}
+
+	return RmobTablebase::concededScore(count, inCheck(sideToMove()));
+}
+
+bool StandardBoard::probeRmob(int accrual, int* score, int* distance) const
+{
+	if (!hasRmobScores()
+	||  pieceCount() + pawnCount() > RmobTablebase::cardinality())
+		return false;
+
+	for (int side = Side::White; side <= Side::Black; side++)
+	{
+		if (hasCastlingRight(Side::Type(side), KingSide)
+		||  hasCastlingRight(Side::Type(side), QueenSide))
+			return false;
+	}
+
+	RmobTablebase::PieceList pieces;
+	for (int i = 0; i < arraySize(); i++)
+	{
+		const Piece piece(pieceAt(i));
+		if (piece.isValid())
+			pieces.append(qMakePair(chessSquare(i), piece));
+	}
+
+	return RmobTablebase::probe(sideToMove(), chessSquare(enpassantSquare()),
+				    pieces, accrual, score, distance);
+}
+
 Result StandardBoard::tablebaseResult(unsigned int* dtz) const
 {
 	SyzygyTablebase::PieceList pieces;
@@ -1101,6 +1166,7 @@ Result StandardBoard::tablebaseResult(unsigned int* dtz) const
 					chessSquare(enpassantSquare()),
 					castling,
 					reversibleMoveCount(),
+					isRmobPosition(),
 					pieces,
 					dtz);
 }

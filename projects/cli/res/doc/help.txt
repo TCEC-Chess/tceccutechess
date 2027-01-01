@@ -82,11 +82,40 @@ Options:
 			This limit is not in action if set to zero.
   -tb PATHS		Adjudicate games using Syzygy tablebases. PATHS should
 			be semicolon-delimited list of paths to the compressed
-			tablebase files. Only the DTZ tablebase files are
-			required.
+			tablebase files, for up to 7 pieces. The WDL files
+			(.rtbw) are required. Without the DTZ files (.rtbz), some
+			wins are only adjudicated after the next capture or pawn
+			move, because of the fifty move rule.
   -tbpieces N		Only use tablebase adjudication for positions with
 			N pieces or less.
   -tbignore50		Disable the fifty move rule for tablebase adjudication.
+  -rmob			Play for reset mobility instead of normal chess. UCI
+			engines are told so by 'rmob' after 'ucinewgame' and at
+			the end of each 'go' command. They have their own
+			tablebases, for instance with option.RmobPath=PATHS.
+			With as many pieces as its largest tablebase, or less,
+			the fifty move and insufficient material rules are
+			ignored, and the game ends when the best reset mobility
+			is reached. '-tb' only adjudicates wins and losses.
+			The score is written to the 'RmobScore' PGN tag, from
+			White's point of view: g3.0, -g12.5, or g0.0 for a mate.
+			To play with a komi, add a tag like [Komi "3.75"] to the
+			openings of a PGN file. Engines are then told 'komi 3.75'
+			instead of 'rmob', and the winner is written to the
+			'KomiResult' tag. See docs/rmob.md.
+  -rmobpath PATHS	Colon-delimited list of paths to the reset mobility
+			tablebases (.rmob, .dto and .xtra files) of Cute Chess.
+			Not needed for the ones of up to 3 pieces, which are
+			built in. Without '-rmob', they are only used to write
+			the score with best play ('rmob=g3.0 in 5') in the
+			comments of the moves. The number of moves is left out
+			without the .dto files. The accrual ('acc=') is always
+			written.
+  -rmobadjudicate	End the game as soon as a position is in the reset
+			mobility tablebases, with their score with best play,
+			instead of playing until this score is reached.
+  -rmobdelay N		Wait N seconds after each move in the positions which are
+			in the reset mobility tablebases, for the spectators.
   -tournament TYPE	Set the tournament type to TYPE, which can be one of:
 			'round-robin': Round-robin tournament (default)
 			'gauntlet': First engine plays against the rest
@@ -161,6 +190,9 @@ Engine options:
 			Setting this option does not prevent engines from being
 			restarted between rounds in a tournament featuring more
 			than two engines.
+  timeout=N		Give the engine N seconds (default: 240) to start, to
+			answer a ping and to stop thinking when it's told to.
+			It doesn't change the time control.
   trust			Trust result claims from the engine without validation.
 			By default all claims are validated.
   proto=PROTOCOL	Set the chess protocol to PROTOCOL, which can be one of:

@@ -185,6 +185,14 @@ class LIB_EXPORT Tournament : public QObject
 		 */
 		void setAdjudicator(const GameAdjudicator& adjudicator);
 		/*!
+		 * Sets whether the games are played for reset mobility, and the
+		 * time in milliseconds to wait after each move in tablebase
+		 * positions, or whether to end the games there. Disabled by
+		 * default.
+		 * \sa ChessGame::setRmob()
+		 */
+		void setRmob(bool enabled, int moveDelay = 0, bool adjudicate = false);
+		/*!
 		 * Uses \a suite as the opening suite (a collection of openings)
 		 * for the games.
 		 *
@@ -538,6 +546,9 @@ class LIB_EXPORT Tournament : public QObject
 		bool m_finished;
 		bool m_bookOwnership;
 		GameAdjudicator m_adjudicator;
+		bool m_rmob = false;
+		int m_rmobMoveDelay = 0;
+		bool m_rmobAdjudicate = false;
 		OpeningSuite* m_openingSuite;
 		Sprt* m_sprt;
 		QFile m_pgnFile;
@@ -554,6 +565,7 @@ class LIB_EXPORT Tournament : public QObject
 		QMap<int, PgnGame> m_pgnGames;
 		QMap<ChessGame*, GameData*> m_gameData;
 		QVector<Chess::Move> m_openingMoves;
+		int m_openingKomi = 0;
 		QString m_livePgnOut;
 		PgnGame::PgnMode m_livePgnOutMode;
 		bool m_pgnFormat;
@@ -562,6 +574,7 @@ class LIB_EXPORT Tournament : public QObject
 		int m_resumeGameNumber;
 		bool m_bergerSchedule;
 		QVector<QPair<QVector<Chess::Move>, QString> > m_cycleOpenings;
+		QVector<int> m_cycleKomis;
 		bool m_reloadEngines;
 		int m_strikes;
 		double m_eng1Score;
