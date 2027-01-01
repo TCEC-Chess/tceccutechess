@@ -2,7 +2,7 @@
 
 In normal chess, a game without a mate is a draw, and all draws are equal. In a reset mobility game, each of them has a score: a side which can't mate still tries to leave its opponent with as few legal moves as possible.
 
-Cute Chess can play such games, tell the engines about it, stop when nothing better can be reached, and write the score to the PGN file. Reset mobility, or r-mobility, was created by Aloril of the TCEC: see [R-Mobility](https://wiki.chessdom.org/R-Mobility) on the TCEC wiki.
+Cute Chess can play such games, tell the engines about it, stop when nothing better can be reached, and write the score to the PGN file. Reset mobility, or r-mobility, was invented by Aloril of the TCEC: see [R-Mobility](https://wiki.chessdom.org/R-Mobility) on the TCEC wiki. The generated tablebases can be browsed and downloaded at [rmob.ai](https://rmob.ai).
 
 **To play:** [Three kinds of games](#three-kinds-of-games) · [Quick start](#quick-start) · [Graphical interface](#graphical-interface) · [Problems](#problems)
 

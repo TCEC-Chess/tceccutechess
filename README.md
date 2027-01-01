@@ -42,6 +42,11 @@ for full documentation.
 
 ### Reset mobility games
 
+Reset mobility was invented by Aloril of the TCEC, the Top Chess Engine
+Championship: see [R-Mobility](https://wiki.chessdom.org/R-Mobility) on the TCEC
+wiki. The generated tablebases can be browsed and downloaded at
+[rmob.ai](https://rmob.ai).
+
 In a reset mobility game, a side which can't mate still tries to leave its
 opponent with as few legal moves as possible. There are three kinds of games:
 
