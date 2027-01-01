@@ -147,7 +147,7 @@ void UciEngine::startGame()
 		m_startFen = board()->fenString(Chess::Board::XFen);
 	setVariant(board()->variant());
 
-	write("ucinewgame");
+	write("ucinewgame" + rmobCommand());
 
 
 
@@ -301,17 +301,17 @@ void UciEngine::startThinking()
 	if (myTc->nodeLimit() > 0)
 		command += QString(" nodes %1").arg(myTc->nodeLimit());
 
-	// What reset mobility games are played for. Otherwise it is normal chess.
-	// Other engines ignore it, like any unknown token
-	if (board()->isRmobEnabled())
-	{
-		if (board()->rmobKomi() != 0)
-			command += QString(" komi %1").arg(board()->rmobKomi() / 4.0);
-		else
-			command += " rmob";
-	}
+	write(command + rmobCommand());
+}
 
-	write(command);
+QString UciEngine::rmobCommand()
+{
+	// Nothing for normal chess. Other engines ignore it, like any unknown token
+	if (!board()->isRmobEnabled())
+		return QString();
+	if (board()->rmobKomi() != 0)
+		return QString(" komi %1").arg(board()->rmobKomi() / 4.0);
+	return " rmob";
 }
 
 void UciEngine::startPondering()

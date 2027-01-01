@@ -47,9 +47,9 @@ opponent with as few legal moves as possible. There are three kinds of games:
 
 | | You give | Engines are told |
 |---|---|---|
-| Normal chess | nothing | `go ...` |
-| Reset mobility | `-rmob` | `go ... rmob` |
-| With a komi | the same, and a tag like `[Komi "3.75"]` in the PGN openings | `go ... komi 3.75` |
+| Normal chess | nothing | `ucinewgame`, `go ...` |
+| Reset mobility | `-rmob` | `ucinewgame rmob`, `go ... rmob` |
+| With a komi | the same, and a tag like `[Komi "3.75"]` in the PGN openings | `ucinewgame komi 3.75`, `go ... komi 3.75` |
 
 Cute Chess has the tablebases of up to 3 pieces built in. For example, with
 larger ones, which the engines and Cute Chess each read:
