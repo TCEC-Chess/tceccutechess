@@ -40,6 +40,7 @@ bool MoveEvaluation::operator==(const MoveEvaluation& other) const
 	&&  m_depth == other.m_depth
 	&&  m_selDepth == other.m_selDepth
 	&&  m_score == other.m_score
+	&&  m_wdl == other.m_wdl
 	&&  m_time == other.m_time
 	&&  m_pvNumber == other.m_pvNumber
 	&&  m_hashUsage == other.m_hashUsage
@@ -59,6 +60,7 @@ bool MoveEvaluation::operator!=(const MoveEvaluation& other) const
 	||  m_depth != other.m_depth
 	||  m_selDepth != other.m_selDepth
 	||  m_score != other.m_score
+	||  m_wdl != other.m_wdl
 	||  m_time != other.m_time
 	||  m_pvNumber != other.m_pvNumber
 	||  m_hashUsage != other.m_hashUsage
@@ -139,6 +141,11 @@ QString MoveEvaluation::scoreText() const
 	return str;
 }
 
+QVector<int> MoveEvaluation::wdl() const
+{
+	return m_wdl;
+}
+
 int MoveEvaluation::time() const
 {
 	return m_time;
@@ -197,6 +204,7 @@ void MoveEvaluation::clear()
 	m_depth = 0;
 	m_selDepth = 0;
 	m_score = NULL_SCORE;
+	m_wdl.clear();
 	m_time = 0;
 	m_pvNumber = 0;
 	m_nodeCount = 0;
@@ -227,6 +235,11 @@ void MoveEvaluation::setSelectiveDepth(int depth)
 void MoveEvaluation::setScore(int score)
 {
 	m_score = score;
+}
+
+void MoveEvaluation::setWdl(const QVector<int>& wdl)
+{
+	m_wdl = wdl;
 }
 
 void MoveEvaluation::setTime(int time)
@@ -305,7 +318,11 @@ void MoveEvaluation::merge(const MoveEvaluation& other)
 	if (other.m_pvNumber)
 		m_pvNumber = other.m_pvNumber;
 	if (other.m_score != NULL_SCORE)
+	{
+		// A new score without WDL makes the old WDL obsolete
 		m_score = other.m_score;
+		m_wdl = other.m_wdl;
+	}
 	if (other.m_time)
 		m_time = other.m_time;
 }

@@ -20,6 +20,8 @@
 #include <QString>
 #include <QStringList>
 
+#include <algorithm>
+
 #include "board/board.h"
 #include "board/boardfactory.h"
 #include "timecontrol.h"
@@ -389,6 +391,21 @@ QStringRef UciEngine::parseUciTokens(const QStringRef& first,
 	return token;
 }
 
+// Reads the win, draw and loss chances at \a index, or returns an empty vector
+static QVector<int> parseWdl(const QVarLengthArray<QStringRef>& tokens, int index)
+{
+	QVector<int> wdl;
+	for (int i = index; i < index + 3 && i < tokens.size(); i++)
+	{
+		bool ok = false;
+		const int value = tokens[i].toString().toInt(&ok);
+		if (!ok || value < 0)
+			break;
+		wdl.append(value);
+	}
+	return wdl.size() == 3 ? wdl : QVector<int>();
+}
+
 void UciEngine::parseInfo(const QVarLengthArray<QStringRef>& tokens,
 			  int type,
 			  MoveEvaluation* eval)
@@ -440,6 +457,7 @@ void UciEngine::parseInfo(const QVarLengthArray<QStringRef>& tokens,
 	case InfoScore:
 		{
 			int score = 0;
+			QVector<int> wdl;
 			for (int i = 1; i < tokens.size(); i++)
 			{
 				if (tokens[i - 1] == "cp")
@@ -452,14 +470,22 @@ void UciEngine::parseInfo(const QVarLengthArray<QStringRef>& tokens,
 					else if (score < 0)
 						score = -99000 - score * 2;
 				}
+				else if (tokens[i - 1] == "wdl")
+				{
+					wdl = parseWdl(tokens, i);
+				}
 				else if (tokens[i - 1] == "lowerbound"
 				     ||  tokens[i - 1] == "upperbound")
 					return;
 				i++;
 			}
 			if (whiteEvalPov() && side() == Chess::Side::Black)
+			{
 				score = -score;
+				std::reverse(wdl.begin(), wdl.end());
+			}
 			eval->setScore(score);
+			eval->setWdl(wdl);
 		}
 		break;
 	case InfoNps:
